@@ -105,14 +105,18 @@ public final class RbmStyle{
         @Override
         public void add(SettingsMenuDialog.SettingsTable table){
             table.row();
-            table.add(titleKeyOrText.startsWith("@") ? Core.bundle.get(titleKeyOrText.substring(1)) : titleKeyOrText)
+            Label label = table.add(titleKeyOrText.startsWith("@") ? Core.bundle.get(titleKeyOrText.substring(1)) : titleKeyOrText)
                 .color(VscodeSettingsStyle.mutedColor())
                 .padTop(6f)
                 .padBottom(4f)
                 .left()
                 .growX()
                 .minWidth(0f)
-                .wrap();
+                .wrap().get();
+            // wrapFit：prefWidth 恒为 0，宽度由父表分配。只写 .wrap() 时标签仍按整行文字
+            // 上报 prefWidth，长提示（“总开关已开启，但本次运行未加载…”）会把设置面板
+            // 撑得比屏幕还宽，左侧分类栏直接被挤出可视区。
+            label.setWrap(true, true);
             table.row();
         }
     }

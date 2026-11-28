@@ -137,38 +137,38 @@ public class BekToolsMod extends Mod{
     private static final Map<String, ModuleGate> moduleGates = new LinkedHashMap<>();
 
     static{
-        moduleGates.put(modulePgmm, new ModuleGate("pgmm-enabled", true, false));
+        moduleGates.put(modulePgmm, new ModuleGate("pgmm-enabled", false, false));
         // Known defects: StealthPath is default-off in the aggregate build (docs/user/battlefield-awareness.md).
         moduleGates.put(moduleStealthPath, new ModuleGate("sp-enabled", false, false));
-        moduleGates.put(moduleCustomMarker, new ModuleGate("cm-enabled", true, false));
-        moduleGates.put(moduleScreenshot, new ModuleGate("bss-enabled", true, false));
-        moduleGates.put(moduleRadialBuildMenu, new ModuleGate("rbm-enabled", true, false));
-        moduleGates.put(moduleBetterRtsFormation, new ModuleGate("brf-enabled", true, false));
-        moduleGates.put(moduleSmartPlacement, new ModuleGate("smp-enabled", true, true));
-        moduleGates.put(moduleHideWhatProcessorsShow, new ModuleGate("hwps-enabled", true, true));
-        moduleGates.put(modulePatrolCancel, new ModuleGate("pc-enabled", true, true));
-        moduleGates.put(moduleBetterTerrainGen, new ModuleGate("btg-enabled", true, true));
+        moduleGates.put(moduleCustomMarker, new ModuleGate("cm-enabled", false, false));
+        moduleGates.put(moduleScreenshot, new ModuleGate("bss-enabled", false, false));
+        moduleGates.put(moduleRadialBuildMenu, new ModuleGate("rbm-enabled", false, false));
+        moduleGates.put(moduleBetterRtsFormation, new ModuleGate("brf-enabled", false, false));
+        moduleGates.put(moduleSmartPlacement, new ModuleGate("smp-enabled", false, true));
+        moduleGates.put(moduleHideWhatProcessorsShow, new ModuleGate("hwps-enabled", false, true));
+        moduleGates.put(modulePatrolCancel, new ModuleGate("pc-enabled", false, true));
+        moduleGates.put(moduleBetterTerrainGen, new ModuleGate("btg-enabled", false, true));
         moduleGates.put(moduleAutoPruner, new ModuleGate("ap-enabled", false, false));
         moduleGates.put(moduleColorTheDucts, new ModuleGate("ctd-enabled", false, false));
-        moduleGates.put(moduleLogicSugar, new ModuleGate("ls-enabled", true, true));
+        moduleGates.put(moduleLogicSugar, new ModuleGate("ls-enabled", false, true));
         moduleGates.put(moduleBetterMiniMap, new ModuleGate("mmplus-enabled", false, false));
-        moduleGates.put(moduleServerPlayerDatabase, new ModuleGate("spdb-enabled", true, true));
-        moduleGates.put(moduleBetterMapEditor, new ModuleGate("bme-enabled", true, true));
-        moduleGates.put(moduleBetterProjectorOverlay, new ModuleGate("bpo-enabled", true, false));
-        moduleGates.put(moduleBetterLogisticsSpeed, new ModuleGate("bls-enabled", true, false));
-        moduleGates.put(moduleBetterHotKey, new ModuleGate("bhk-enabled", true, false));
-        moduleGates.put(moduleModUpdater, new ModuleGate("mu-enabled", true, false));
-        moduleGates.put(moduleWhoUsesThisBuilding, new ModuleGate("wutb-enabled", true, false));
-        moduleGates.put(modulePatchViewer, new ModuleGate("patchviewer-enabled", true, false));
-        moduleGates.put(modulePinyinSearchSupport, new ModuleGate("pss-enabled", true, false));
-        moduleGates.put(moduleForeignServerTranslator, new ModuleGate("fst-enabled", true, true));
-        moduleGates.put(moduleTripwire, new ModuleGate("tw-enabled", true, true));
+        moduleGates.put(moduleServerPlayerDatabase, new ModuleGate("spdb-enabled", false, true));
+        moduleGates.put(moduleBetterMapEditor, new ModuleGate("bme-enabled", false, true));
+        moduleGates.put(moduleBetterProjectorOverlay, new ModuleGate("bpo-enabled", false, false));
+        moduleGates.put(moduleBetterLogisticsSpeed, new ModuleGate("bls-enabled", false, false));
+        moduleGates.put(moduleBetterHotKey, new ModuleGate("bhk-enabled", false, false));
+        moduleGates.put(moduleModUpdater, new ModuleGate("mu-enabled", false, false));
+        moduleGates.put(moduleWhoUsesThisBuilding, new ModuleGate("wutb-enabled", false, false));
+        moduleGates.put(modulePatchViewer, new ModuleGate("patchviewer-enabled", false, false));
+        moduleGates.put(modulePinyinSearchSupport, new ModuleGate("pss-enabled", false, false));
+        moduleGates.put(moduleForeignServerTranslator, new ModuleGate("fst-enabled", false, true));
+        moduleGates.put(moduleTripwire, new ModuleGate("tw-enabled", false, true));
         moduleGates.put(moduleBetterPolyAi, new ModuleGate("bpa-enabled", false, false));
-        moduleGates.put(moduleAdvancedReplace, new ModuleGate("ar-enabled", true, true));
-        moduleGates.put(moduleRandom, new ModuleGate("random-enabled", true, true));
-        moduleGates.put(moduleLockAttack, new ModuleGate("lockattack-enabled", true, true));
-        moduleGates.put(moduleBuildXray, new ModuleGate("bx-enabled", true, false));
-        moduleGates.put(moduleOverlayCompatBridge, new ModuleGate("ocb-enabled", true, true));
+        moduleGates.put(moduleAdvancedReplace, new ModuleGate("ar-enabled", false, true));
+        moduleGates.put(moduleRandom, new ModuleGate("random-enabled", false, true));
+        moduleGates.put(moduleLockAttack, new ModuleGate("lockattack-enabled", false, true));
+        moduleGates.put(moduleBuildXray, new ModuleGate("bx-enabled", false, false));
+        moduleGates.put(moduleOverlayCompatBridge, new ModuleGate("ocb-enabled", false, true));
         moduleGates.put(moduleProfiler, new ModuleGate("neon-profiler-enabled", false, false));
     }
 
@@ -567,7 +567,7 @@ public class BekToolsMod extends Mod{
         addSubmodState(states, "高级替换", moduleAdvancedReplace, advancedReplace != null, true);
         addSubmodState(states, "随机化", moduleRandom, random != null, false);
         addSubmodState(states, "锁定攻击", moduleLockAttack, lockAttack != null, false);
-        addSubmodState(states, "建造透视", moduleBuildXray, buildXray != null, buildXray != null && Core.settings.getBool("bx-enabled", true));
+        addSubmodState(states, "建造透视", moduleBuildXray, buildXray != null, buildXray != null && Core.settings.getBool("bx-enabled", false));
         addSubmodState(states, "OverlayUI 兼容层", moduleOverlayCompatBridge, overlayCompatBridge != null, false);
         return states;
     }
@@ -727,27 +727,12 @@ public class BekToolsMod extends Mod{
 
         @Override
         public void add(SettingsMenuDialog.SettingsTable table){
-            Seq<ModuleEntry> disabled = new Seq<>();
+            // 所有模块一律平铺成独立的折叠组，顺序与 buildModuleEntries() 一致：
+            // 开着的模块展示自己的设置项，关着的模块只展示总开关 + 重启提示。
+            // 不再把「关着的模块」收进一个「已关闭」折叠桶 —— 默认全部关闭时那个桶里
+            // 会塞进所有模块，玩家打开设置只看到一个折叠条，根本不知道有什么功能可开。
             for(ModuleEntry entry : entries){
-                boolean switchedOn = entry.enableKey == null || Core.settings.getBool(entry.enableKey, entry.enableDefault);
-                if(!switchedOn && !mod.isModuleFailed(entry.moduleId)){
-                    // Master switch off: collect into the collapsed "disabled" section. This
-                    // includes modules that were gated out before construction.
-                    disabled.add(entry);
-                }else{
-                    // Loaded modules render their own settings; failed modules and modules
-                    // that are on but were gated out render a placeholder instead.
-                    addModuleGroup(table, entry);
-                }
-            }
-
-            if(!disabled.isEmpty()){
-                // Collapsed section collecting every sub-mod whose master switch is off.
-                addGroup(table, Core.bundle.format("bektools.disabled.section", disabled.size), Icon.eyeOffSmall, nested -> {
-                    for(ModuleEntry entry : disabled){
-                        addModuleGroupPref(nested, entry);
-                    }
-                });
+                addModuleGroup(table, entry);
             }
 
             // Anchor the category table's width. Everything is laid out with growX()
