@@ -8,7 +8,9 @@
 | --- | --- | --- | --- |
 | Mindustry 桌面版本体 | `v160.7`（v8 Build 160.7） | https://github.com/Anuken/Mindustry/tree/v160.7 | GPL-3.0（`LICENSE`） |
 | Arc（本体依赖） | 由 v160.7 的 `archash` 锚定 | https://github.com/Anuken/Arc | 见 Arc 仓库 `LICENSE` |
-| 碎星计划 Java Mod | 本仓库 `src/` `assets/` `mod.hjson` | 本仓库 | 以本仓库声明为准 |
+| 碎星计划（本体源码改动） | 本仓库 `core/src`、`core/assets` | 本仓库 | GPL-3.0（`LICENSE`） |
+| AutoBuild 内置模组 | `v1.3.8` | https://github.com/Parallelopiped/Mindustry-Autobuild | CC BY-NC-SA 4.0（`core/assets/builtin-mods/AutoBuild-LICENSE.txt`） |
+| Neon 内置模组（修改版） | `N19` + 本仓库改动 | 上游 https://github.com/DeterMination-Wind/Neon ；改动后源码见本仓库 `neon-src/` | GPL-3.0（`core/assets/builtin-mods/Neon-LICENSE.txt`） |
 | Eclipse Temurin JRE 17 | 17.x Windows x64 | https://github.com/adoptium/temurin17-binaries/releases | GPL-2.0 with Classpath Exception（`jre/legal/`） |
 | Windows 打包层 | 本仓库 `windows/`、`.github/workflows/release-windows.yml` | 本仓库 | 随本体 GPL-3.0 |
 

@@ -39,8 +39,22 @@ public class Binding{
     commandMode = KeyBind.add("command_mode", KeyCode.shiftLeft, "command"),
     commandQueue = KeyBind.add("command_queue", KeyCode.mouseMiddle),
     createControlGroup = KeyBind.add("create_control_group", KeyCode.controlLeft),
+    //编队模式：按住此键进入编队模式（点选单位自选、给自由编队下指令）。
+    //独占 K 键，所以「确认编队」挪到 F。
+    squadMode = KeyBind.add("squad_mode", KeyCode.k, "command"),
+    squadConfirm = KeyBind.add("squad_confirm", KeyCode.f, "command"),
+    squadUnload = KeyBind.add("squad_unload", KeyCode.u, "command"),
+    warp = KeyBind.add("warp", KeyCode.altLeft, "command"),
 
-    selectAllUnits = KeyBind.add("select_all_units", KeyCode.g),
+    //编队预设：轻点=套用该预设，长按=把当前编队存进该预设。
+    squadPreset1 = KeyBind.add("squad_preset_1", KeyCode.num1, "command"),
+    squadPreset2 = KeyBind.add("squad_preset_2", KeyCode.num2, "command"),
+    squadPreset3 = KeyBind.add("squad_preset_3", KeyCode.num3, "command"),
+    squadPreset4 = KeyBind.add("squad_preset_4", KeyCode.num4, "command"),
+    squadPreset5 = KeyBind.add("squad_preset_5", KeyCode.num5, "command"),
+
+    //一键编队仍是 G；归入 command 分类，控制界面里和确认/卸货/跃迁排在一起
+    selectAllUnits = KeyBind.add("select_all_units", KeyCode.g, "command"),
     selectAllUnitFactories = KeyBind.add("select_all_unit_factories", KeyCode.h),
     selectAllUnitTransport = KeyBind.add("select_all_unit_transport", KeyCode.unset),
     selectAcrossScreen = KeyBind.add("select_across_screen", KeyCode.altLeft),

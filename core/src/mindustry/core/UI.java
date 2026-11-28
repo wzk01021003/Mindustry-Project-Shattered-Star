@@ -48,6 +48,7 @@ public class UI implements ApplicationListener, Loadable{
     public LoadingFragment loadfrag;
     public HintsFragment hints;
     public PerformanceFragment perffrag;
+    public SquadFragment squadfrag;
 
     public WidgetGroup menuGroup, hudGroup;
 
@@ -197,6 +198,7 @@ public class UI implements ApplicationListener, Loadable{
         loadfrag = new LoadingFragment();
         consolefrag = new ConsoleFragment();
         perffrag = new PerformanceFragment();
+        squadfrag = new SquadFragment();
 
         picker = new ColorPicker();
         effects = new EffectsDialog();
@@ -215,6 +217,7 @@ public class UI implements ApplicationListener, Loadable{
         // 必须在这里注册——settings 刚创建，早于它的任何调用点 Vars.ui.settings 都是 null。
         mindustry.core.SSSettings.load();
         mindustry.core.SSWarpSettings.load();
+        mindustry.core.SquadSettings.load();
         host = new HostDialog();
         paused = new PausedDialog();
         about = new AboutDialog();
@@ -251,6 +254,8 @@ public class UI implements ApplicationListener, Loadable{
         listfrag.build(hudGroup);
         consolefrag.build(hudGroup);
         loadfrag.build(group);
+        //桌面端由 PlacementFragment 的 squadTable 替换建造页；此独立面板仅移动端显示。
+        squadfrag.build(hudGroup);
         perffrag.build(group);
         new FadeInFragment().build(group);
     }

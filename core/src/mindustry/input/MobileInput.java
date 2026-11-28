@@ -12,6 +12,7 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import mindustry.*;
+import mindustry.ai.SquadManager;
 import mindustry.content.*;
 import mindustry.core.*;
 import mindustry.entities.*;
@@ -311,8 +312,38 @@ public class MobileInput extends InputHandler implements GestureListener{
                     block = null;
                     rebuildMode = false;
                     mode = none;
+                    //与编队模式互斥
+                    squadMode = false;
+                    placingDropPoint = false;
                 }
             }).width(155f).height(48f).margin(12f).checked(b -> commandMode).visible(() -> !control.input.logicHideHud).row();
+
+            //编队按钮：指挥模式里已框选/点选单位时直接编队，否则一键吸附周围单位
+            t.button("@squad.button", Icon.units, Styles.clearTogglet, () -> {
+                if(!SquadSettings.enabled()) return;
+                if(commandMode && selectedUnits.size > 0){
+                    confirmSquad();
+                    commandMode = false;
+                }else{
+                    autoSquad();
+                }
+            }).width(155f).height(48f).margin(12f).visible(() -> !control.input.logicHideHud).row();
+
+            //编队模式按钮：开启后点选单位可自选编队成员、长按可下指令
+            t.button("@squad.mode", Icon.units, Styles.clearTogglet, () -> {
+                squadMode = !squadMode;
+                if(squadMode){
+                    commandMode = false;
+                    selectedUnits.clear();
+                    commandBuildings.clear();
+                }
+            }).width(155f).height(48f).margin(12f).checked(b -> squadMode)
+                .visible(() -> !control.input.logicHideHud).row();
+
+            //全员卸货按钮：把所有带货编队单位的物品投进就近储存
+            t.button("@squad.unload", Icon.download, Styles.clearTogglet, () -> {
+                unloadSquad();
+            }).width(155f).height(48f).visible(() -> !control.input.logicHideHud && SquadManager.squad.size > 0).row();
 
             t.spacerY(() -> showCancel() ? 50f : 0f).row();
 
@@ -545,7 +576,7 @@ public class MobileInput extends InputHandler implements GestureListener{
                 lineStartY = tileY;
                 lastLineX = tileX;
                 lastLineY = tileY;
-            }else if(!tryTapPlayer(worldx, worldy) && Core.settings.getBool("keyboard")){
+            }else if(!tryTapPlayer(worldx, worldy) && !tryTapSquadUnit(worldx, worldy) && Core.settings.getBool("keyboard")){
                 //shoot on touch down when in keyboard mode
                 player.shooting = !state.isEditor();
             }
@@ -621,6 +652,10 @@ public class MobileInput extends InputHandler implements GestureListener{
                 commandRect = true;
                 commandRectX = input.mouseWorldX();
                 commandRectY = input.mouseWorldY();
+
+            }else if(squadMode){
+                //编队模式长按：给编队成员下指令（移动/攻击）。
+                squadCommandTap(pos.x, pos.y);
 
             }else{
 
@@ -706,6 +741,20 @@ public class MobileInput extends InputHandler implements GestureListener{
             commandTap(x, y, queueCommandMode);
         }else if(commandMode){
             tapCommandUnit();
+        }else if(placingDropPoint){
+            //投放点设置中：点击世界坐标设为投放点（优先级最高，不要求处于编队模式）
+            setDropPoint(worldx, worldy);
+        }else if(squadMode){
+            //编队模式：点选单位切换编队成员
+            {
+                Unit target = findSquadTargetUnit(worldx, worldy);
+                if(target != null){
+                    toggleSquadUnit(target);
+                }else if(SquadManager.squad.size > 0){
+                    Call.squadClear(player);
+                    ui.chatfrag.addMessage(Core.bundle.get("squad.disbanded"));
+                }
+            }
         }else if(count == 3 && net.active()){
             Call.pingLocation(Vars.player, worldx, worldy, null);
         }else{
@@ -794,6 +843,12 @@ public class MobileInput extends InputHandler implements GestureListener{
 
         if(locked || block != null || scene.hasField() || hasSchematic()){
             commandMode = false;
+            squadMode = false;
+        }
+
+        //编队模式与指挥模式互斥：两者都是点选单位，同时开会抢输入。
+        if(commandMode && squadMode){
+            squadMode = false;
         }
 
         //validate commanding units

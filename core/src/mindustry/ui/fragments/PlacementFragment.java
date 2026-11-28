@@ -50,11 +50,11 @@ public class PlacementFragment{
     @Nullable Object lastDisplayState;
     @Nullable Team lastTeam;
     boolean wasHovered;
-    Table blockTable, toggler, topTable, blockCatTable, commandTable;
+    Table blockTable, toggler, topTable, blockCatTable, commandTable, squadTable;
     Stack mainStack;
     ScrollPane blockPane;
     Runnable rebuildCommand;
-    boolean blockSelectEnd, wasCommandMode;
+    boolean blockSelectEnd, wasCommandMode, wasSquadMode;
     int blockSelectSeq;
     long blockSelectSeqMillis;
     KeyBind[] blockSelect = {
@@ -441,19 +441,27 @@ public class PlacementFragment{
 
                 blockCatTable = new Table();
                 commandTable = new Table(Tex.pane2);
+                squadTable = new Table(Tex.pane2);
                 mainStack = new Stack();
 
                 mainStack.update(() -> {
-                    if(control.input.commandMode != wasCommandMode){
-                        mainStack.clearChildren();
-                        mainStack.addChild(control.input.commandMode ? commandTable : blockCatTable);
+                    //编队模式（按住 K）像原版指挥模式（Shift）一样替换建造分类页。
+                    //优先级：编队 > 指挥 > 建造，避免两套点选/替换同时生效。
+                    boolean squad = control.input.squadMode;
+                    boolean command = control.input.commandMode && !squad;
 
-                        //hacky, but forces command table to be same width as blocks
-                        if(control.input.commandMode){
-                            commandTable.getCells().peek().width(blockCatTable.getWidth() / Scl.scl(1f));
+                    if(squad != wasSquadMode || command != wasCommandMode){
+                        mainStack.clearChildren();
+                        Table active = squad ? squadTable : (command ? commandTable : blockCatTable);
+                        mainStack.addChild(active);
+
+                        //hacky, but forces the replacement table to be same width as blocks
+                        if((squad || command) && active.getCells().size > 0){
+                            active.getCells().peek().width(blockCatTable.getWidth() / Scl.scl(1f));
                         }
 
-                        wasCommandMode = control.input.commandMode;
+                        wasSquadMode = squad;
+                        wasCommandMode = command;
                     }
                 });
 
@@ -670,6 +678,13 @@ public class PlacementFragment{
                         });
                         rebuildCommand.run();
                     }).grow();
+                }
+
+                //squadTable: 编队命令页（按住编队模式键时替换建造页，仿指挥模式）
+                {
+                    squadTable.touchable = Touchable.enabled;
+                    new SquadFragment().build(squadTable);
+                    squadTable.row();
                 }
 
                 //blockCatTable: all blocks | all categories

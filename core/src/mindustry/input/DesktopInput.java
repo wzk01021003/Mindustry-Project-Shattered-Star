@@ -14,6 +14,7 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import mindustry.*;
+import mindustry.ai.*;
 import mindustry.core.*;
 import mindustry.entities.units.*;
 import mindustry.game.EventType.*;
@@ -29,6 +30,8 @@ import static mindustry.input.PlaceMode.*;
 
 public class DesktopInput extends InputHandler{
     public Vec2 movement = new Vec2();
+    /** 编队预设键的按住时长（秒）。用于区分「轻点套用」与「长按保存」。 */
+    private final float[] presetHold = new float[SquadSettings.presetCount];
     /** Current cursor type. */
     public Cursor cursorType = SystemCursor.arrow;
     /** Position where the player started dragging a line. */
@@ -309,6 +312,42 @@ public class DesktopInput extends InputHandler{
             commandMode = false;
         }
 
+        //编队模式：按住 K 进入（可在控制设置里改键）。
+        //与指挥模式互斥——两者都是"点选单位"，同时开会抢输入。
+        if(!locked && block == null && !scene.hasField() && !scene.hasDialog()
+            && !player.dead() && input.keyDown(Binding.squadMode)){
+            squadMode = true;
+            //进入编队模式时退出指挥模式，避免两套点选逻辑打架
+            if(commandMode){
+                commandMode = false;
+                selectedUnits.clear();
+                commandBuildings.clear();
+            }
+        }else if(!input.keyDown(Binding.squadMode)){
+            squadMode = false;
+            //投放点设置状态由面板按钮发起，不随 K 松开而取消，
+            //否则面板点「指定投放点」后松开 K 就失效了。
+        }
+
+        /** 编队：非指挥模式下按 G 一键吸附周围单位（原版 G 全选仅在指挥模式下生效）。 */
+        if(!commandMode && !squadMode && !locked && !player.dead() && input.keyTap(Binding.selectAllUnits)){
+            autoSquad();
+        }
+        //编队：F = 确认编队（指挥模式下框选/点选单位后按 F 收编）。
+        if(commandMode && !locked && !player.dead() && input.keyTap(Binding.squadConfirm)){
+            if(selectedUnits.size > 0){
+                confirmSquad();
+            }else{
+                autoSquad();
+            }
+        }
+        //编队：按 U 全员卸货（所有带货单位投进就近储存）。
+        if(!locked && !player.dead() && input.keyTap(Binding.squadUnload)){
+            unloadSquad();
+        }
+        //编队预设：数字键 1-5。轻点套用，长按（0.6 秒以上）把当前编队存进去。
+        updatePresets();
+
         //validate commanding units
         selectedUnits.removeAll(u -> !u.allowCommand() || !u.isValid() || u.team != player.team());
 
@@ -442,6 +481,7 @@ public class DesktopInput extends InputHandler{
                 controlledType = null;
                 recentRespawnTimer = 1f;
                 droppingItem = false;
+                dragSource = -1;
                 Call.unitClear(player);
             }
         }
@@ -723,9 +763,12 @@ public class DesktopInput extends InputHandler{
                 commandRect = true;
                 commandRectX = input.mouseWorldX();
                 commandRectY = input.mouseWorldY();
+            }else if(placingDropPoint){
+                //投放点设置中：点击世界坐标设为投放点（优先级最高，不要求处于编队模式）
+                setDropPoint(input.mouseWorldX(), input.mouseWorldY());
             }else if(!checkConfigTap() && selected != null && !tryRepairDerelict(selected)){
                 //only begin shooting if there's no cursor event
-                if(!tryTapPlayer(Core.input.mouseWorld().x, Core.input.mouseWorld().y) && !tileTapped(selected.build) && !player.unit().activelyBuilding() && !droppingItem
+                if(!tryTapPlayer(Core.input.mouseWorld().x, Core.input.mouseWorld().y) && !tryTapSquadUnit(Core.input.mouseWorld().x, Core.input.mouseWorld().y) && !tileTapped(selected.build) && !player.unit().activelyBuilding() && !droppingItem
                     && !(tryStopMine(selected) || (!settings.getBool("doubletapmine") || selected == prevSelected && Time.timeSinceMillis(selectMillis) < 500) && tryBeginMine(selected)) && !Core.scene.hasKeyboard()){
                     player.shooting = shouldShoot;
                 }
@@ -906,8 +949,56 @@ public class DesktopInput extends InputHandler{
         }
     }
 
+    /**
+     * 编队预设快捷键（数字键 1-5）。
+     * 轻点 = 套用该预设；长按 0.6 秒以上 = 把当前编队存进该预设。
+     */
+    private void updatePresets(){
+        if(locked() || player == null || player.dead()){
+            for(int i = 0; i < presetHold.length; i++) presetHold[i] = 0f;
+            return;
+        }
+
+        for(int i = 0; i < presetHold.length; i++){
+            KeyBind bind = presetBind(i);
+            if(bind == null || bind.value.key == null || bind.value.key == KeyCode.unset){
+                presetHold[i] = 0f;
+                continue;
+            }
+
+            if(input.keyDown(bind.value.key)){
+                presetHold[i] += Time.delta;
+            }else if(presetHold[i] > 0f){
+                if(presetHold[i] >= 0.6f){
+                    savePreset(i);
+                }else{
+                    applyPreset(i);
+                }
+                presetHold[i] = 0f;
+            }
+        }
+    }
+
     @Override
     public boolean tap(float x, float y, int count, KeyCode button){
+        //编队模式：左键点选单位切换编队成员（自选），右键下指令（在 touchDown 处理）。
+        //桌面端有鼠标时走这里；无鼠标设备走 pollInputPlayer 里的同名分支。
+        if(!scene.hasMouse() && (squadMode || placingDropPoint) && button == KeyCode.mouseLeft){
+            tappedOne = true;
+            if(placingDropPoint){
+                setDropPoint(input.mouseWorldX(), input.mouseWorldY());
+                return true;
+            }
+            Unit target = findSquadTargetUnit(input.mouseWorldX(), input.mouseWorldY());
+            if(target != null){
+                toggleSquadUnit(target);
+            }else if(SquadManager.squad.size > 0){
+                Call.squadClear(player);
+                ui.chatfrag.addMessage(Core.bundle.get("squad.disbanded"));
+            }
+            return true;
+        }
+
         if(scene.hasMouse() || !commandMode) return false;
 
         tappedOne = true;
@@ -927,6 +1018,16 @@ public class DesktopInput extends InputHandler{
 
     @Override
     public boolean touchDown(float x, float y, int pointer, KeyCode button){
+        //编队模式下的右键：给编队成员下指令（移动/攻击）。
+        //自由编队（不跟随玩家）时这个最有用；跟随模式下也能临时指派。
+        //注意用 !scene.hasMouse()：正常游玩时鼠标不在 UI 上，hasMouse() 为 false。
+        if(!scene.hasMouse() && squadMode && SquadManager.squad.size > 0){
+            if(button == KeyCode.mouseRight){
+                squadCommandTap(x, y);
+                return true;
+            }
+        }
+
         if(scene.hasMouse() || !commandMode) return false;
 
         if(button == KeyCode.mouseRight){
@@ -962,6 +1063,7 @@ public class DesktopInput extends InputHandler{
         if(state.isMenu()){
             lastSchematic = null;
             droppingItem = false;
+            dragSource = -1;
             mode = none;
             block = null;
             splan = null;

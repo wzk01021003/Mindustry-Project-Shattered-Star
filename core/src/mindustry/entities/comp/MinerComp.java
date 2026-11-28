@@ -2,6 +2,7 @@ package mindustry.entities.comp;
 
 import arc.math.*;
 import arc.util.*;
+import mindustry.ai.*;
 import mindustry.annotations.Annotations.*;
 import mindustry.content.*;
 import mindustry.gen.*;
@@ -26,6 +27,15 @@ abstract class MinerComp implements Itemsc, Posc, Teamc, Rotc, Drawc{
 
     public boolean offloadImmediately(){
         return this.<Unit>self().isPlayer();
+    }
+
+    /** 玩家背包满、且编队里有成员能接货时，允许把采到的矿转出去（共享容量）。 */
+    /**
+     * 背包满、但队里还有人能接货时为 true。玩家和编队成员都适用（共享容量）。
+     * 判定统一放在 SquadManager，避免这里出现复杂的 self() 表达式触发注解处理器问题。
+     */
+    boolean canOverflowCargo(Item item){
+        return SquadManager.canOverflowCargo(item, this.<Unit>self());
     }
 
     boolean mining(){
@@ -103,12 +113,13 @@ abstract class MinerComp implements Itemsc, Posc, Teamc, Rotc, Drawc{
                     Call.transferItemTo(self(), item, 1,
                     mineTile.worldx() + Mathf.range(tilesize / 2f),
                     mineTile.worldy() + Mathf.range(tilesize / 2f), core);
-                }else if(acceptsItem(item)){
+                }else if(acceptsItem(item) || canOverflowCargo(item)){
                     //this is clientside, since items are synced anyway
+                    //玩家背包满时把矿转给编队成员（共享容量）；传 self() 以便 InputHandler 识别真实单位
                     InputHandler.transferItemToUnit(item,
                     mineTile.worldx() + Mathf.range(tilesize / 2f),
                     mineTile.worldy() + Mathf.range(tilesize / 2f),
-                    this);
+                    self());
                 }else{
                     mineTile = null;
                     mineTimer = 0f;

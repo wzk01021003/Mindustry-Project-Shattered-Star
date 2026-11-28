@@ -9,6 +9,7 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
 import arc.input.KeyCode;
+import mindustry.input.Binding;
 import arc.math.Angles;
 import arc.math.Interp;
 import arc.math.Mathf;
@@ -282,7 +283,11 @@ public class WarpAbility extends Ability{
     // 移动端自动跃迁的开关与距离在 SSWarpSettings 里（KEY_MOBILE / KEY_MOBILE_DIST），
     // 因为那是玩家最常改的一项，放在游戏设置里比写死在单位上更合适
 
-    private final KeyCode warpKey = KeyCode.altLeft;
+    //跃迁键位可在「控制」设置里改（Binding.warp，默认 Alt）；保留 ban 键硬编码防止玩家自锁
+    private KeyCode warpKey(){
+        KeyCode k = Binding.warp.value.key;
+        return k == null ? KeyCode.altLeft : k;
+    }
     private final KeyCode warpBanKey = KeyCode.o;
 
     /**
@@ -432,7 +437,7 @@ public class WarpAbility extends Ability{
             }
         }
 
-        return unit.isPlayer() && Core.input.keyDown(warpKey) && !Core.input.keyDown(warpBanKey)
+        return unit.isPlayer() && Core.input.keyDown(warpKey()) && !Core.input.keyDown(warpBanKey)
             && (!warpRequireIdleWeapons || !unit.isShooting());
     }
 

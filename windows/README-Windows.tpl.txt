@@ -6,7 +6,8 @@ Mindustry: 碎星计划 / Project Shattered Star  —  Windows 版
           2)「部件系统」已并入原版引擎，星辉与尖刀（Dagger）带可独立损坏的部件；
           3) 建造器可以像铁锈战争那样修理己方单位与部件；
           4) 敌方 AI 三档智能度（原版 / 智能 / 精锐），入口在难度与自定义规则里。
-          不是外挂 Mod，也没有额外 mod jar —— 代码直接编译进游戏本体。
+          不是外挂 Mod：这些代码直接编译进游戏本体。随包另附一个独立第三方模组
+          AutoBuild（自动建造），首次启动释放到 mods 目录，见下方「内置 AutoBuild」。
 平台：Windows 10/11 64 位    运行时：内置 Java 17，无需另装 JDK
 
 【怎么玩】
@@ -90,6 +91,29 @@ Mindustry: 碎星计划 / Project Shattered Star  —  Windows 版
 即可，不会和内置的碎星计划冲突。
 存档、设置、蓝图、截图都在 %APPDATA%\Mindustry\，卸载游戏不会删除。
 
+【内置 AutoBuild（自动建造）】
+随包附带 AutoBuild v1.3.8，首次启动自动释放到 mods 目录，游戏内按 F7 或点
+「自动建造」框选区域，即可自动规划采矿场 / 防御工事。
+  作者：Maiolao
+  版权：Copyright © 2026 Maiolao
+  源码：https://github.com/Parallelopiped/Mindustry-Autobuild
+  许可证：CC BY-NC-SA 4.0（署名—非商业性使用—相同方式共享）
+          全文见 mods 目录的 AutoBuild-LICENSE.txt
+  修改：仅做打包格式转换（追加 Android 用的 classes.dex），逻辑未改动。
+该模组禁止商业使用；再分发须保留署名与本说明。原作者未参与「碎星计划」。
+
+【内置 Neon（辅助工具箱）】
+随包附带 Neon N19（30 合 1：圆盘建造、电网小地图、偷袭小道、建造透视、拼音搜索、
+超大截图、物流统计等），首次启动释放到 mods 目录。
+  入口：设置 → 模组 → Neon / 氖。mod 列表里看不到（作者设定 hidden），属正常。
+  作者：DeterMination (BEK)
+  源码：https://github.com/DeterMination-Wind/Neon
+  许可证：GPL-3.0（全文见 mods 目录的 Neon-LICENSE.txt；改后源码在本仓库 neon-src/）
+  修改：新增 30 条模块简介；11 个会改动原版行为的模块首次展开时弹确认框；
+       移除 PostHog 使用统计上报。玩法算法未改动。
+  与编队系统冲突的 4 个模块（RTS 编队、取消巡逻、锁定攻击、Poly 辅助）会弹警告，
+  确认后才展开，建议保持关闭。
+
 【敌方 AI 智能度】
 新开一局时（选地图 → 自定义规则 → 波次），或者战役的「难度」界面，
 多了一栏「敌方 AI 智能度」，三档：
@@ -137,6 +161,9 @@ LICENSE、NOTICE、SOURCES.md 必须保留。把这个包发给别人时，需�
 对应源码（本仓库即为 Mod 源码，本体源码地址见 SOURCES.md），且不得改成闭源
 或限制别人再分发。仅自己本地使用则不产生公开义务。
 「Mindustry」名称与商标归原权利人所有；本作品为非官方、非商业的同人衍生作品。
+内置的 AutoBuild 为独立第三方组件，按 CC BY-NC-SA 4.0 单独授权（禁止商业使用），
+与本体 GPL-3.0 各自独立生效；再分发时其署名与许可文件必须一并保留，
+详见包内 NOTICE 与 SOURCES.md。
 
 【自己重新打包】
 在装有 gcc-mingw-w64-x86-64、nsis、p7zip-full、Python Pillow、JDK 17 的 Linux 上：

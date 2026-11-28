@@ -383,6 +383,8 @@ public class Vars implements Loadable{
         becontrol.init();
 
         modDirectory.mkdirs();
+        //第三方内置模组：随包分发、启动时释放到 mods 目录（保持独立作品，不并入源码）
+        releaseBuiltinMods();
 
         Events.on(ContentInitEvent.class, e -> {
             emptyTile = new Tile(Short.MAX_VALUE - 20, Short.MAX_VALUE - 20);
@@ -391,6 +393,53 @@ public class Vars implements Loadable{
         assetCache.load();
         mods.load();
         maps.load();
+
+        //编队存档块注册（原版存档不保存 controller，编队需要独立持久化）
+        SquadManager.init();
+    }
+
+    /**
+     * 释放随包内置的第三方模组到 mods 目录。
+     *
+     * <p>这些模组是独立作品，按各自许可证随二进制包分发：
+     * <ul>
+     *   <li>AutoBuild — © Maiolao，CC BY-NC-SA 4.0（约定不可商业使用、不可并入 GPL 源码），
+     *       https://github.com/Parallelopiped/Mindustry-Autobuild</li>
+     *   <li>Neon — © DeterMination (BEK)，GPL-3.0。内置的是修改版（补模块简介、
+     *       加风险确认、移除 PostHog 上报），修改后的源码在 neon-src/。</li>
+     * </ul>
+     *
+     * <p>用版本戳避免每次启动重复复制；升级时改版本号即可。
+     */
+    private static void releaseBuiltinMods(){
+        //后缀 -ss1：官方 v1.3.8 + 内置 dex 打包，与此前自编译的同版本号区分，确保覆盖
+        releaseBuiltinMod("AutoBuild.jar", "1.3.8-ss1");
+        //Neon 是纯客户端模组：headless（服务端、单元测试）没有 Core.scene，
+        //其 PatchViewer 会在 WorldLoadEvent 里建 Label 而空指针，故只对客户端释放
+        if(!headless){
+            //-ss1 对应本仓库 neon-src/ 的改动版（简介/风险确认/去遥测）
+            releaseBuiltinMod("Neon.jar", "N19-ss1");
+        }
+    }
+
+    private static void releaseBuiltinMod(String fileName, String version){
+        if(modDirectory == null) return;
+        try{
+            Fi src = Core.files.internal("builtin-mods/" + fileName);
+            if(!src.exists()) return;
+
+            Fi dst = modDirectory.child(fileName);
+            Fi stamp = modDirectory.child("." + fileName + ".version");
+            if(dst.exists() && stamp.exists() && version.equals(stamp.readString().trim())) return;
+
+            src.copyTo(dst);
+            stamp.writeString(version);
+            Log.info("[SS] 已释放内置模组 @ (v@)", fileName, version);
+        }catch(Throwable t){
+            //释放失败不阻断启动：模组缺失时游戏照常运行
+            Log.warn("[SS] 释放内置模组失败: @", fileName);
+            Log.err(t);
+        }
     }
 
     /** Checks if a launch failure occurred.

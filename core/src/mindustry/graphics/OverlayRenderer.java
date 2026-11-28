@@ -243,15 +243,22 @@ public class OverlayRenderer{
 
         //draw selection overlay when dropping item
         if(input.isDroppingItem()){
+            Unit dragUnit = input.dragSourceUnit();
+            if(dragUnit == null || dragUnit.item() == null){
+                Draw.reset();
+                return;
+            }
+            var dragItem = dragUnit.item();
+            int dragAmount = dragUnit.stack.amount;
             Vec2 v = Core.input.mouseWorld(input.getMouseX(), input.getMouseY());
             float size = 8;
-            Draw.rect(player.unit().item().fullIcon, v.x, v.y, size, size);
+            Draw.rect(dragItem.fullIcon, v.x, v.y, size, size);
             Draw.color(Pal.accent);
             Lines.circle(v.x, v.y, 6 + Mathf.absin(Time.time, 5f, 1f));
             Draw.reset();
 
             Building build = world.buildWorld(v.x, v.y);
-            if(input.canDropItem() && build != null && build.interactable(player.team()) && build.acceptStack(player.unit().item(), player.unit().stack.amount, player.unit()) > 0 && player.within(build, itemTransferRange) &&
+            if(input.canDropItem() && build != null && build.interactable(player.team()) && build.acceptStack(dragItem, dragAmount, dragUnit) > 0 && player.within(build, itemTransferRange) &&
                 input.canDepositItem(build)){
 
                 boolean invalid = !build.allowDeposit();

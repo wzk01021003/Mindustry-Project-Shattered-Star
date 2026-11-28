@@ -361,6 +361,17 @@ public class UnitType extends UnlockableContent implements Senseable{
     public @Nullable Effect treadEffect;
     /** extra (usually animated) visual parts */
     public Seq<DrawPart> parts = new Seq<>(DrawPart.class);
+    // ==================== 腿部部件（蜘蛛/多足单位）====================
+    /** 装在每个脚掌（腿末端 leg.base）上的部件。 */
+    public Seq<DrawPart> legParts = new Seq<>(DrawPart.class);
+    /** 装在每个腿部关节（leg.joint）上的部件。 */
+    public Seq<DrawPart> legJointParts = new Seq<>(DrawPart.class);
+    /** 装在每个腿根（legOffset，机身连接点）上的部件。 */
+    public Seq<DrawPart> legRootParts = new Seq<>(DrawPart.class);
+    /** true=每条腿各渲染一组部件；false=整体只渲染一组（取索引 0 的腿）。 */
+    public boolean legPartsPerLeg = true;
+    /** 未配置任何腿部部件的单位是否自动注入一组默认脚掌部件（让蜘蛛立即可见）。 */
+    public static boolean legPartsDefaultEnabled = true;
     /** list of engines, or "thrusters" */
     public Seq<UnitEngine> engines = new Seq<>();
     /** if false, the thruster is always displayed at its normal size regardless of elevation */
@@ -1194,6 +1205,14 @@ public class UnitType extends UnlockableContent implements Senseable{
         for(var part : parts){
             part.load(name);
         }
+        //腿部部件：仅蜘蛛单位、未配置任何腿部部件且默认注入开启时，加一组发光部件（让蜘蛛立即可见）
+        if(legPartsDefaultEnabled && isLegsUnit() && legParts.isEmpty() && legJointParts.isEmpty() && legRootParts.isEmpty()){
+            injectDefaultLegParts();
+        }
+        //腿部部件贴图加载
+        for(var part : legParts) part.load(name);
+        for(var part : legJointParts) part.load(name);
+        for(var part : legRootParts) part.load(name);
         weapons.each(Weapon::load);
         region = Core.atlas.find(name);
         previewRegion = Core.atlas.find(name + "-preview", name);
@@ -1254,6 +1273,10 @@ public class UnitType extends UnlockableContent implements Senseable{
         for(var part : parts){
             part.getOutlines(out);
         }
+        //腿部部件轮廓
+        for(var part : legParts) part.getOutlines(out);
+        for(var part : legJointParts) part.getOutlines(out);
+        for(var part : legRootParts) part.getOutlines(out);
     }
 
     public boolean needsBodyOutline(){
@@ -1926,6 +1949,13 @@ public class UnitType extends UnlockableContent implements Senseable{
             if(jointRegion.found()){
                 Draw.rect(jointRegion, leg.joint.x, leg.joint.y);
             }
+
+            //腿部部件：每条腿按 脚掌/关节/腿根 坐标渲染（整体模式只渲染索引 0 的腿）
+            if(legPartsPerLeg || i == 0){
+                drawLegPartGroup(legParts, unit, leg.base.x, leg.base.y, position.angleTo(leg.base));
+                drawLegPartGroup(legJointParts, unit, leg.joint.x, leg.joint.y, position.angleTo(leg.joint));
+                drawLegPartGroup(legRootParts, unit, position.x, position.y, rotation);
+            }
         }
 
         //base joints are drawn after everything else
@@ -1942,6 +1972,50 @@ public class UnitType extends UnlockableContent implements Senseable{
         }
 
         Draw.reset();
+    }
+
+    /** 判断是否为多足蜘蛛单位：构造器创建的是 Legsc 实体。 */
+    protected boolean isLegsUnit(){
+        try{
+            return constructor != null && constructor.get() instanceof Legsc;
+        }catch(Throwable ignored){
+            return false;
+        }
+    }
+
+    /** 为未配置腿部部件的蜘蛛注入一组默认的脚掌发光部件（ShapePart，无需贴图）。 */
+    protected void injectDefaultLegParts(){
+        //脚掌末端：发光菱形，随时间轻微脉动
+        ShapePart foot = new ShapePart();
+        foot.circle = false;
+        foot.sides = 4;
+        foot.radius = 2.4f;
+        foot.color = Pal.accent.cpy();
+        foot.progress = DrawPart.PartProgress.time;
+        foot.mirror = false;
+        legParts.add(foot);
+        //关节：较小的实心圆
+        ShapePart joint = new ShapePart();
+        joint.circle = true;
+        joint.radius = 1.5f;
+        joint.color = Pal.accent.cpy();
+        joint.progress = DrawPart.PartProgress.time;
+        legJointParts.add(joint);
+    }
+
+    /** 在指定腿部坐标渲染一组部件；进度走 PartProgress.time（时间驱动动画），兼容性好。 */
+    protected <T extends Unit & Legsc> void drawLegPartGroup(Seq<DrawPart> parts, T unit, float x, float y, float rot){
+        if(parts == null || parts.size == 0) return;
+        for(int i = 0; i < parts.size; i++){
+            var part = parts.get(i);
+            //时间驱动：warmup/reload/heat 等置 0，PartProgress.time 自身读 Time.time
+            DrawPart.params.set(0f, 0f, 0f, 0f, 0f, 0f, x, y, rot);
+            if(unit instanceof Scaled s){
+                DrawPart.params.life = s.fin();
+            }
+            applyColor(unit);
+            part.draw(DrawPart.params);
+        }
     }
 
     public void drawCrawl(Crawlc crawl){

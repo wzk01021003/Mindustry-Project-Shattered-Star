@@ -73,11 +73,22 @@ public class BlockInventoryFragment{
     private void takeItem(int requested){
         if(!build.canWithdraw()) return;
 
+        //编队按序取货：决定本次由谁接收（玩家=-1，或编队单位id）
+        int receiver = mindustry.ai.SquadInventoryLink.nextWithdrawReceiver(lastItem);
+        Unit receiverUnit = receiver == -1 ? player.unit() : Groups.unit.getByID(receiver);
+        if(receiverUnit == null) return;
+
         //take everything
-        int amount = Math.min(requested, player.unit().maxAccepted(lastItem));
+        int amount = Math.min(requested, receiverUnit.maxAccepted(lastItem));
 
         if(amount > 0){
-            Call.requestItem(player, build, lastItem, amount);
+            if(receiver == -1){
+                Call.requestItem(player, build, lastItem, amount);
+            }else{
+                Call.squadRequestItem(player, build, lastItem, amount, receiver);
+            }
+            //按序模式推进接收者游标（玩家取货也要推进，下一轮才轮到单位）
+            mindustry.ai.SquadInventoryLink.advanceWithdraw(receiver);
             holding = false;
             holdTime = 0f;
             held = true;
