@@ -367,6 +367,7 @@ public class SettingsMenuDialog extends BaseDialog{
     void addSettings(){
         sound.checkPref("alwaysmusic", false);
         sound.sliderPref("musicvol", 100, 0, 100, 1, i -> i + "%");
+        sound.pref(new SettingsTable.MusicPackSetting());
         sound.sliderPref("sfxvol", 100, 0, 100, 1, i -> i + "%");
         sound.sliderPref("ambientvol", 100, 0, 100, 1, i -> i + "%");
 
@@ -802,6 +803,46 @@ public class SettingsMenuDialog extends BaseDialog{
 
             public void addDesc(Element elem){
                 ui.addDescTooltip(elem, description);
+            }
+        }
+
+        /** Two-state picker: the modern soundtrack or the original v6 one. Applies immediately. */
+        public static class MusicPackSetting extends Setting{
+            public MusicPackSetting(){
+                super("legacy-music");
+            }
+
+            boolean legacy(){
+                return control != null && control.sound != null ? control.sound.legacyMusicEnabled() : Core.settings.getBool("legacy-music", false);
+            }
+
+            void apply(boolean value){
+                if(control != null && control.sound != null){
+                    control.sound.setLegacyMusic(value);
+                }else{
+                    Core.settings.put("legacy-music", value);
+                }
+            }
+
+            @Override
+            public void add(SettingsTable table){
+                Table box = new Table();
+                box.left();
+
+                TextButton button = new TextButton("", Styles.defaultt);
+                Runnable update = () -> button.setText(Core.bundle.get(legacy() ? "setting.legacy-music.legacy" : "setting.legacy-music.modern"));
+                update.run();
+
+                button.clicked(() -> {
+                    apply(!legacy());
+                    update.run();
+                });
+
+                box.add(title, Styles.outlineLabel).left().padRight(12f);
+                box.add(button).width(190f).height(42f);
+
+                addDesc(table.add(box).width(Math.min(Core.graphics.getWidth() / 1.2f / Scl.scl(1f), 500f)).left().padTop(4f).get());
+                table.row();
             }
         }
 

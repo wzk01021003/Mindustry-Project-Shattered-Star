@@ -161,6 +161,7 @@ public abstract class ClientLauncher extends ApplicationCore implements Platform
         assets.loadRun("maps", Map.class, () -> maps.loadPreviews());
 
         Musics.load();
+        LegacyMusics.load();
         Sounds.load();
 
         assets.loadRun("contentcreate", Content.class, () -> {

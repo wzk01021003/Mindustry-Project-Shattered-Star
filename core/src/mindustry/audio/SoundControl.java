@@ -28,6 +28,8 @@ public class SoundControl{
     public Seq<Music> darkMusic = Seq.with();
     /** music used explicitly after boss spawns */
     public Seq<Music> bossMusic = Seq.with();
+    /** modern track -> legacy (v6) counterpart, so call sites holding a {@link Musics} field still swap correctly */
+    public ObjectMap<Music, Music> legacyPairs = new ObjectMap<>();
 
     public AudioBus uiBus = new AudioBus();
 
@@ -91,9 +93,36 @@ public class SoundControl{
     protected void reload(){
         current = null;
         fade = 0f;
-        ambientMusic = Seq.with(Musics.game1, Musics.game3, Musics.game6, Musics.game8, Musics.game9, Musics.fine);
-        darkMusic = Seq.with(Musics.game2, Musics.game5, Musics.game7, Musics.game4);
-        bossMusic = Seq.with(Musics.boss1, Musics.boss2, Musics.game2, Musics.game5);
+        boolean legacy = legacyActive();
+        if(legacy){
+            //the v6 soundtrack has no "fine" track, ambient has one entry less
+            ambientMusic = Seq.with(LegacyMusics.game1, LegacyMusics.game3, LegacyMusics.game6, LegacyMusics.game8, LegacyMusics.game9);
+            darkMusic = Seq.with(LegacyMusics.game2, LegacyMusics.game5, LegacyMusics.game7, LegacyMusics.game4);
+            bossMusic = Seq.with(LegacyMusics.boss1, LegacyMusics.boss2, LegacyMusics.game2, LegacyMusics.game5);
+        }else{
+            ambientMusic = Seq.with(Musics.game1, Musics.game3, Musics.game6, Musics.game8, Musics.game9, Musics.fine);
+            darkMusic = Seq.with(Musics.game2, Musics.game5, Musics.game7, Musics.game4);
+            bossMusic = Seq.with(Musics.boss1, Musics.boss2, Musics.game2, Musics.game5);
+        }
+
+        legacyPairs.clear();
+        legacyPairs.put(Musics.boss1, LegacyMusics.boss1);
+        legacyPairs.put(Musics.boss2, LegacyMusics.boss2);
+        legacyPairs.put(Musics.editor, LegacyMusics.editor);
+        legacyPairs.put(Musics.game1, LegacyMusics.game1);
+        legacyPairs.put(Musics.game2, LegacyMusics.game2);
+        legacyPairs.put(Musics.game3, LegacyMusics.game3);
+        legacyPairs.put(Musics.game4, LegacyMusics.game4);
+        legacyPairs.put(Musics.game5, LegacyMusics.game5);
+        legacyPairs.put(Musics.game6, LegacyMusics.game6);
+        legacyPairs.put(Musics.game7, LegacyMusics.game7);
+        legacyPairs.put(Musics.game8, LegacyMusics.game8);
+        legacyPairs.put(Musics.game9, LegacyMusics.game9);
+        legacyPairs.put(Musics.land, LegacyMusics.land);
+        legacyPairs.put(Musics.launch, LegacyMusics.launch);
+        legacyPairs.put(Musics.menu, LegacyMusics.menu);
+
+        Log.info("[SS] 音乐包：@（环境 @ / 紧张 @ / Boss @ 首）", legacy ? "旧版 v6" : "新版 v8", ambientMusic.size, darkMusic.size, bossMusic.size);
 
         //setup UI bus for all sounds that are in the UI folder
         for(var sound : Core.assets.getAll(Sound.class, new Seq<>())){
@@ -104,6 +133,40 @@ public class SoundControl{
         }
 
         Events.fire(new MusicRegisterEvent());
+    }
+
+    /** Whether the original (v6) soundtrack is used instead of the modern one. */
+    public boolean legacyMusicEnabled(){
+        return Core.settings.getBool("legacy-music", false);
+    }
+
+    /** Whether the legacy soundtrack is selected *and* fully shipped. */
+    public boolean legacyActive(){
+        return legacyMusicEnabled() && LegacyMusics.available();
+    }
+
+    /** Switches soundtracks immediately: the current track stops and the new set is picked up on the next update. */
+    public void setLegacyMusic(boolean legacy){
+        if(legacy && !LegacyMusics.available()){
+            Log.warn("[SS] 旧版音乐文件不完整，保持新版音乐");
+            return;
+        }
+
+        Core.settings.put("legacy-music", legacy);
+        if(current != null){
+            current.stop();
+            current = null;
+        }
+        fade = 0f;
+        silenced = false;
+        lastRandomPlayed = null;
+        reload();
+    }
+
+    /** Maps a modern track to its legacy counterpart, when the legacy soundtrack is selected. */
+    public @Nullable Music resolve(@Nullable Music music){
+        if(music == null || !legacyActive()) return music;
+        return legacyPairs.get(music, music);
     }
 
     public void stop(){
@@ -192,6 +255,7 @@ public class SoundControl{
     }
 
     public void playMusic(@Nullable Music music, boolean interrupt){
+        music = resolve(music);
         if(interrupt && current != null){
             current.stop();
             current = null;
@@ -263,6 +327,7 @@ public class SoundControl{
     /** Plays and fades in a music track. This must be called every frame.
      * If something is already playing, fades out that track and fades in this new music.*/
     protected void play(@Nullable Music music){
+        music = resolve(music);
         if(!shouldPlay()){
             if(current != null){
                 current.setVolume(0);
@@ -315,6 +380,7 @@ public class SoundControl{
 
     /** Plays a music track once and only once. If something is already playing, does nothing.*/
     protected void playOnce(Music music){
+        music = resolve(music);
         if(current != null || music == null || !shouldPlay()) return; //do not interrupt already-playing tracks
 
         //save last random track played to prevent duplicates
