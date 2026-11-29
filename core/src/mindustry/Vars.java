@@ -413,7 +413,7 @@ public class Vars implements Loadable{
      */
     private static void releaseBuiltinMods(){
         //后缀 -ss1：官方 v1.3.8 + 内置 dex 打包，与此前自编译的同版本号区分，确保覆盖
-        releaseBuiltinMod("AutoBuild.jar", "1.3.8-ss2");
+        releaseBuiltinMod("AutoBuild.jar", "1.3.8-ss3");
         //Neon 是纯客户端模组：headless（服务端、单元测试）没有 Core.scene，
         //其 PatchViewer 会在 WorldLoadEvent 里建 Label 而空指针，故只对客户端释放
         if(!headless){
