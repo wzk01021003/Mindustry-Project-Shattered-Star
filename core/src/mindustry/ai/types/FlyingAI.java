@@ -1,10 +1,8 @@
 package mindustry.ai.types;
 
 import arc.math.*;
-import mindustry.ai.*;
 import mindustry.entities.units.*;
 import mindustry.gen.*;
-import mindustry.world.*;
 import mindustry.world.meta.*;
 
 import static mindustry.Vars.*;
@@ -17,26 +15,6 @@ public class FlyingAI extends AIController{
     @Override
     public void updateMovement(){
         unloadPayloads();
-
-        //残血时后撤
-        if(retreating){
-            Building own = unit.closestCore();
-            Tile spawner = getClosestSpawner();
-
-            if(own != null){
-                moveAvoiding(own.x, own.y);
-            }else if(spawner != null){
-                moveAvoiding(spawner.worldx(), spawner.worldy());
-            }else{
-                Teamc threat = AIIntelligence.nearestEnemy(unit, 480f);
-                if(threat != null){
-                    float ang = Mathf.atan2(unit.y - threat.getY(), unit.x - threat.getX());
-                    moveAvoiding(unit.x + Angles.trnsx(ang, 220f), unit.y + Angles.trnsy(ang, 220f));
-                }
-            }
-
-            return;
-        }
 
         if(target != null && unit.hasWeapons()){
             if(unit.type.circleTarget){
@@ -57,7 +35,7 @@ public class FlyingAI extends AIController{
         var result = findMainTarget(x, y, range, air, ground);
 
         //if the main target is in range, use it, otherwise target whatever is closest
-        return checkTarget(result, x, y, range) ? smartTarget(x, y, range, air, ground) : result;
+        return checkTarget(result, x, y, range) ? target(x, y, range, air, ground) : result;
     }
 
     @Override

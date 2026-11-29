@@ -92,6 +92,11 @@ public class StealthPathMod extends mindustry.mod.Mod{
 
 
     private static final String keyEnabled = "sp-enabled";
+    /** 敌方单位重新索敌的间隔档位：0 无延迟 / 1 超快 / 2 快 / 3 原版。 */
+    private static final String keyRetargetDelay = "sp-retarget-delay";
+    private static final String[] retargetDelayKeys = {
+        "sp.retarget-delay.0", "sp.retarget-delay.1", "sp.retarget-delay.2", "sp.retarget-delay.3"
+    };
     private static final String keyProMode = "sp-pro-mode";
     private static final String keyOverlayWindowMode = "sp-ov-window-mode";
     private static final String keyOverlayWindowDamage = "sp-ov-window-damage";
@@ -584,6 +589,7 @@ public class StealthPathMod extends mindustry.mod.Mod{
     private void ensureDefaults(){
         if(!bekBundled) GithubUpdateCheck.applyDefaults();
         Core.settings.defaults(keyEnabled, true);
+        Core.settings.defaults(keyRetargetDelay, 3);
         Core.settings.defaults(keyProMode, false);
         Core.settings.defaults(keyOverlayWindowMode, true);
         Core.settings.defaults(keyOverlayWindowDamage, true);
@@ -682,6 +688,7 @@ public class StealthPathMod extends mindustry.mod.Mod{
             table.pref(new IconCheckSetting(keyPathUseSlowestUnit, true, null, null));
             table.pref(new IconCheckSetting(keyPathUseFloorStatusSlow, true, null, null));
             table.pref(new IconCheckSetting(keyPathAllowSurvivableLiquidCross, true, null, null));
+            table.pref(new IconChoiceSetting(keyRetargetDelay, 3, null, retargetDelayKeys, null));
             table.pref(new HeaderSetting("@sp.setting.overlayui", null));
             table.pref(new IconCheckSetting(keyOverlayWindowMode, true, null, null));
             table.pref(new IconCheckSetting(keyOverlayWindowDamage, true, null, null));

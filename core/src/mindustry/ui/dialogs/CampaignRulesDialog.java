@@ -64,19 +64,23 @@ public class CampaignRulesDialog extends BaseDialog{
                 }
             }).left().fill(false).expand(false, false).row();
 
-            //敌方 AI 智能度：跟难度并排，单独一档
+            //偷袭小道：玩家侧的路径规划辅助，接替原来「敌方 AI 智能度」的位置
             current.table(Tex.button, t -> {
                 t.margin(10f);
-                t.add("@rules.ailevel").left().padRight(16f).color(Color.lightGray);
+                t.add("@rules.stealthpath").left().padRight(16f).color(Color.lightGray);
                 t.defaults().size(112f, 46f).padLeft(6f);
 
-                var group = new ButtonGroup<TextButton>();
-                for(int i = 0; i <= AIIntelligence.maxLevel; i++){
-                    int lvl = i;
-                    t.button(Core.bundle.get("rules.ailevel." + i), Styles.flatTogglet, () -> rules.aiLevel = lvl)
-                        .group(group).checked(b -> rules.aiLevel == lvl);
-                }
-            }).left().fill(false).expand(false, false).tooltip("@rules.ailevel.info").row();
+                TextButton button = new TextButton("", Styles.flatTogglet);
+                Runnable refresh = () -> button.setText(Core.bundle.get(
+                    Core.settings.getBool("sp-enabled", true) ? "rules.stealthpath.on" : "rules.stealthpath.off"));
+                button.clicked(() -> {
+                    Core.settings.put("sp-enabled", !Core.settings.getBool("sp-enabled", true));
+                    refresh.run();
+                });
+                refresh.run();
+
+                t.add(button).size(112f, 46f);
+            }).left().fill(false).expand(false, false).tooltip("@rules.stealthpath.info").row();
 
             if(planet.allowSectorInvasion){
                 check("@rules.invasions", b -> rules.sectorInvasion = b, () -> rules.sectorInvasion);

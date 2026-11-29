@@ -419,8 +419,8 @@ public class Vars implements Loadable{
         if(!headless){
             //内置 Neon 不可关闭：覆盖历史遗留的禁用状态，确保每次启动都加载
             Core.settings.put("mod-neon-enabled", true);
-            //-ss2 对应本仓库 neon-src/ 的改动版（默认全关/闪烁修复/去遥测）
-            releaseBuiltinMod("Neon.jar", "N19-ss2");
+            //-ss3：新增「单位索敌延迟」四档设置（偷袭小道模块内）
+            releaseBuiltinMod("Neon.jar", "N19-ss3");
         }
     }
 

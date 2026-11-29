@@ -1,5 +1,6 @@
 package mindustry.entities.units;
 
+import arc.Core;
 import arc.math.*;
 import arc.math.geom.*;
 import arc.util.*;
@@ -7,7 +8,6 @@ import mindustry.*;
 import mindustry.ai.*;
 import mindustry.ai.types.*;
 import mindustry.async.*;
-import mindustry.core.*;
 import mindustry.entities.*;
 import mindustry.game.*;
 import mindustry.gen.*;
@@ -28,23 +28,8 @@ public class AIController implements UnitController{
     protected @Nullable AIController fallback;
     protected float noTargetTime;
 
-    /** 撤退状态。血量低时后撤，撤退最长持续 retreatLimit 秒，免得永远不进攻。 */
-    protected boolean retreating;
-    protected float retreatTime;
-    protected static final float retreatLimit = 8f;
-    /** 一次撤退结束后的冷却，过一会儿如果还血少可以再退。 */
-    protected float retreatCooldown;
-    /** 附近是否有威胁，10 tick 查一次即可。 */
-    protected float threatTimer = 10f;
-    protected boolean hasThreat;
-
     /** main target that is being faced */
     protected @Nullable Teamc target;
-
-    /** 当前锁定的目标，供智能度逻辑和外部读取。 */
-    public @Nullable Teamc target(){
-        return target;
-    }
     protected @Nullable Teamc bomberTarget;
     protected boolean turningAway;
 
@@ -68,112 +53,7 @@ public class AIController implements UnitController{
 
         updateVisuals();
         updateTargeting();
-        updateRetreat();
         updateMovement();
-    }
-
-    /**
-     * 更新撤退状态。智能档下血量过低就会后撤：
-     * 一次撤退最多持续 {@link #retreatLimit} 秒，之后歇 5 秒再看要不要退；
-     * 血量回到一半以上则立刻清零，允许再次后撤。
-     */
-    protected void updateRetreat(){
-        if(!AIIntelligence.active(unit)){
-            retreating = false;
-            retreatTime = 0f;
-            retreatCooldown = 0f;
-            hasThreat = false;
-            return;
-        }
-
-        //附近有没有人，10 tick 查一次就够
-        if((threatTimer += Time.delta) >= 10f){
-            threatTimer = 0f;
-            hasThreat = AIIntelligence.nearestEnemy(unit, 400f) != null;
-        }
-
-        //血量恢复上来就允许再次后撤
-        if(unit.health > unit.maxHealth() * 0.55f){
-            retreatTime = 0f;
-            retreatCooldown = 0f;
-        }
-
-        if(retreating){
-            retreatTime += Time.delta;
-            if(retreatTime >= retreatLimit){
-                retreating = false;
-                retreatCooldown = 5f;
-            }
-            return;
-        }
-
-        if(retreatCooldown > 0f){
-            retreatCooldown -= Time.delta;
-            return;
-        }
-
-        //血少而且附近真有人打，才退
-        if(hasThreat && AIIntelligence.shouldRetreat(unit)){
-            retreating = true;
-            retreatTime = 0f;
-        }
-    }
-
-    /**
-     * 撤退时的移动：优先回自家核心，波次单位退回出生点，都没有就朝远离威胁的方向退。
-     * 整个过程用 {@link #moveAvoiding} 走，遇到墙会自动偏转，不会一头撞上去。
-     */
-    public void retreatMovement(){
-        Building own = unit.closestCore();
-        if(own != null){
-            moveAvoiding(own.x, own.y);
-            return;
-        }
-
-        Tile spawner = getClosestSpawner();
-        if(spawner != null){
-            moveAvoiding(spawner.worldx(), spawner.worldy());
-            return;
-        }
-
-        Teamc threat = AIIntelligence.nearestEnemy(unit, 480f);
-        if(threat != null){
-            float ang = Mathf.atan2(unit.y - threat.getY(), unit.x - threat.getX());
-            moveAvoiding(unit.x + Angles.trnsx(ang, 220f), unit.y + Angles.trnsy(ang, 220f));
-        }
-    }
-
-    /**
-     * 朝目标点移动，但会挑一个前方能走的方向。
-     * 正前方是墙就依次偏转 20°、40°…，宁可绕开也不顶着墙站住。
-     */
-    public void moveAvoiding(float tx, float ty){
-        float base = Mathf.atan2(ty - unit.y, tx - unit.x);
-        float probe = Math.max(48f, unit.hitSize * 2f + 24f);
-
-        for(float off : new float[]{0f, 20f, -20f, 40f, -40f, 65f, -65f, 90f, -90f, 120f, -120f, 150f, -150f, 180f}){
-            float ang = base + off;
-            if(!clearPath(ang, probe)) continue;
-
-            unit.movePref(vec.trns(ang, prefSpeed()));
-            return;
-        }
-
-        //四面都堵死：贴墙蹭过去，至少不会原地抖动
-        unit.movePref(vec.trns(base, prefSpeed() * 0.6f));
-    }
-
-    /** 从单位朝某方向走一段距离是否畅通，中途不能穿墙。 */
-    protected boolean clearPath(float ang, float dist){
-        for(int i = 1; i <= 3; i++){
-            float d = dist * i / 3f;
-            float px = unit.x + Angles.trnsx(ang, d);
-            float py = unit.y + Angles.trnsy(ang, d);
-
-            Tile tile = world.tileWorld(px, py);
-            if(tile == null || !unit.canPass(tile.x, tile.y)) return false;
-        }
-        return true;
     }
 
     public boolean hasStance(@Nullable UnitStance stance){
@@ -403,10 +283,23 @@ public class AIController implements UnitController{
         return Units.closestTarget(unit.team, x, y, range, u -> u.checkTarget(air, ground), t -> ground && (unit.type.targetUnderBlocks || !t.block.underBullets));
     }
 
+    /**
+     * 敌方单位的重新索敌间隔，由「偷袭小道」的单位索敌延迟设置控制。
+     * 0 = 无延迟（每 tick 都找），1 = 超快，2 = 快，3 = 原版（默认）。
+     * 只影响敌方队伍，玩家部队始终是原版手感。
+     */
     public boolean retarget(){
-        //智能档下缩短重新索敌间隔，反应更快
-        if(AIIntelligence.active(unit)) return timer.get(timerTarget, AIIntelligence.retargetInterval(target != null));
-        return timer.get(timerTarget, target == null ? 40 : 90);
+        int delay = Core.settings.getInt("sp-retarget-delay", 3);
+
+        if(delay >= 3 || unit.team == state.rules.defaultTeam || unit.team == Team.derelict){
+            return timer.get(timerTarget, target == null ? 40 : 90);
+        }
+
+        switch(delay){
+            case 0: return true;
+            case 1: return timer.get(timerTarget, target == null ? 6f : 12f);
+            default: return timer.get(timerTarget, target == null ? 24f : 48f);
+        }
     }
 
     public Teamc findMainTarget(float x, float y, float range, boolean air, boolean ground){
@@ -414,18 +307,6 @@ public class AIController implements UnitController{
     }
 
     public Teamc findTarget(float x, float y, float range, boolean air, boolean ground){
-        return smartTarget(x, y, range, air, ground);
-    }
-
-    /** 智能档下先跟友军集火，再按威胁打分挑，都没有才回落到原版的「最近目标」。 */
-    public Teamc smartTarget(float x, float y, float range, boolean air, boolean ground){
-        if(AIIntelligence.active(unit)){
-            Teamc focus = AIIntelligence.focusTarget(unit, range);
-            if(focus != null && !checkTarget(focus, x, y, range)) return focus;
-
-            Teamc best = AIIntelligence.bestTarget(unit, x, y, range, air, ground);
-            if(best != null) return best;
-        }
         return target(x, y, range, air, ground);
     }
 

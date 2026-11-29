@@ -152,7 +152,7 @@ public class CustomRulesDialog extends BaseDialog{
         check("@rules.wavetimer", b -> rules.waveTimer = b, () -> rules.waveTimer, () -> rules.waves);
         check("@rules.waitForWaveToEnd", b -> rules.waitEnemies = b, () -> rules.waitEnemies, () -> rules.waves && rules.waveTimer);
         check("@rules.randomwaveai", b -> rules.randomWaveAI = b, () -> rules.randomWaveAI, () -> rules.waves);
-        choice("@rules.ailevel", i -> rules.aiLevel = i, () -> rules.aiLevel, () -> true);
+        check("@rules.stealthpath", b -> Core.settings.put("sp-enabled", b), () -> Core.settings.getBool("sp-enabled", true));
         check("@rules.wavespawnatcores", b -> rules.wavesSpawnAtCores = b, () -> rules.wavesSpawnAtCores, () -> rules.waves);
         check("@rules.airUseSpawns", b -> rules.airUseSpawns = b, () -> rules.airUseSpawns, () -> rules.waves);
         numberi("@rules.wavelimit", f -> rules.winWave = f, () -> rules.winWave, () -> rules.waves, 0, Integer.MAX_VALUE);
@@ -480,26 +480,6 @@ public class CustomRulesDialog extends BaseDialog{
         var cell = current.check(text, cons).checked(prov.get()).update(a -> a.setDisabled(!condition.get()));
         cell.get().left();
         ruleInfo(cell, text);
-        current.row();
-    }
-
-    /** 多档按钮组，用于 AI 智能度这类枚举规则。 */
-    public void choice(String text, Intc cons, Intp prov, Boolp condition){
-        if(!Core.bundle.get(text.substring(1)).toLowerCase().contains(ruleSearch)) return;
-
-        current.table(Tex.button, t -> {
-            t.margin(8f);
-            t.add(text).left().padRight(14f).color(Color.lightGray);
-            t.defaults().size(96f, 40f).padLeft(5f);
-
-            var group = new ButtonGroup<TextButton>();
-            for(int i = 0; i <= AIIntelligence.maxLevel; i++){
-                int lvl = i;
-                t.button(Core.bundle.get(text.substring(1) + "." + i), Styles.flatTogglet, () -> cons.get(lvl))
-                    .group(group).checked(b -> prov.get() == lvl)
-                    .update(b -> b.setDisabled(!condition.get()));
-            }
-        }).growX().padBottom(4f).tooltip(Core.bundle.get(text.substring(1) + ".info"));
         current.row();
     }
 

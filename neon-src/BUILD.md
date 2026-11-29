@@ -15,6 +15,9 @@
 | `src/main/resources/bundles/bundle_zh_CN.properties` | 新增 30 条模块简介 + 11 条风险说明 + 1 条弹窗标题 |
 | `src/main/resources/bundles/bundle.properties` | 同上（英文） |
 | `build.gradle` / `gradle.properties` | 仅调整本机 JDK 路径，未改构建逻辑 |
+| `src/main/java/stealthpath/StealthPathSettingsWidgets.java` | 新增 `IconChoiceSetting`（多档循环按钮） |
+| `src/main/java/stealthpath/StealthPathMod.java` | 新增「单位索敌延迟」设置（`sp-retarget-delay`，0 无延迟 / 1 超快 / 2 快 / 3 原版），由游戏本体 `AIController.retarget()` 读取 |
+| `src/main/java/bektools/BekToolsMod.java` | 偷袭小道改为默认加载；设置分类注册失败时下一帧重试 |
 
 具体做法：
 

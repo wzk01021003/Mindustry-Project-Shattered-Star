@@ -41,6 +41,7 @@ import foreignservertranslator.TranslatorFeature;
 import logicsugar.LogicSugarMod;
 import lockattack.LockAttackMod;
 import mindustry.game.EventType.ClientLoadEvent;
+import mindustry.game.EventType.Trigger;
 import mindustry.gen.Icon;
 import mindustry.mod.Mod;
 import mindustry.ui.dialogs.SettingsMenuDialog;
@@ -138,8 +139,8 @@ public class BekToolsMod extends Mod{
 
     static{
         moduleGates.put(modulePgmm, new ModuleGate("pgmm-enabled", false, false));
-        // Known defects: StealthPath is default-off in the aggregate build (docs/user/battlefield-awareness.md).
-        moduleGates.put(moduleStealthPath, new ModuleGate("sp-enabled", false, false));
+        // StealthPath 在碎星计划里默认开启：难度面板的「偷袭小道」开关就是它，默认值与 StealthPathMod 内部保持一致。
+        moduleGates.put(moduleStealthPath, new ModuleGate("sp-enabled", true, false));
         moduleGates.put(moduleCustomMarker, new ModuleGate("cm-enabled", false, false));
         moduleGates.put(moduleScreenshot, new ModuleGate("bss-enabled", false, false));
         moduleGates.put(moduleRadialBuildMenu, new ModuleGate("rbm-enabled", false, false));
@@ -242,6 +243,7 @@ public class BekToolsMod extends Mod{
     private final OverlayCompatBridgeMod overlayCompatBridge;
     private final PostHogUsageReporter postHogUsageReporter;
     private boolean settingsRegistered;
+    private boolean settingsRetryHooked;
 
     public BekToolsMod(){
         this(
@@ -458,6 +460,7 @@ public class BekToolsMod extends Mod{
         }catch(Throwable t){
             Log.err("Neon: failed to register the client-load entry point; bundled modules remain isolated.", t);
         }
+
     }
 
     private static OverlayUiBridge vanillaOverlayUi(){
@@ -601,8 +604,17 @@ public class BekToolsMod extends Mod{
     }
 
     private void registerSettings(){
-        if(ui == null || ui.settings == null) return;
         if(settingsRegistered) return;
+
+        if(ui == null || ui.settings == null){
+            //内置包由 Vars.load() 释放，可能早于 UI 构造；挂到下一帧重试，直到设置面板可用
+            Log.debug("[SS] Neon 设置：UI 尚未就绪，下一帧重试");
+            if(!settingsRetryHooked){
+                settingsRetryHooked = true;
+                Events.run(Trigger.update, this::registerSettings);
+            }
+            return;
+        }
 
         ui.settings.addCategory("@bektools.category", Icon.settings, table -> {
             table.pref(new ModuleListSetting(buildModuleEntries(), this));

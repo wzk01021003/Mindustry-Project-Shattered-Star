@@ -1,12 +1,14 @@
 package stealthpath;
 
 import arc.Core;
+import arc.math.Mathf;
 import arc.func.Cons;
 import arc.scene.event.Touchable;
 import arc.scene.style.Drawable;
 import arc.scene.ui.CheckBox;
 import arc.scene.ui.Label;
 import arc.scene.ui.Slider;
+import arc.scene.ui.TextButton;
 import arc.scene.ui.TextField;
 import arc.scene.ui.layout.Table;
 import mindustry.graphics.Pal;
@@ -81,6 +83,47 @@ final class IconCheckSetting extends SettingsMenuDialog.SettingsTable.Setting{
         }).width(StealthPathUiUtil.prefWidth()).left().padTop(6f);
 
         addDesc(box);
+        table.row();
+    }
+}
+
+/** 多档按钮：点一下切下一档，用于「单位索敌延迟」这类三四个选项的设置。 */
+final class IconChoiceSetting extends SettingsMenuDialog.SettingsTable.Setting{
+    private final int def;
+    private final Drawable icon;
+    private final String[] optionKeys;
+    private final arc.func.Intc changed;
+
+    IconChoiceSetting(String name, int def, Drawable icon, String[] optionKeys, arc.func.Intc changed){
+        super(name);
+        this.def = def;
+        this.icon = icon;
+        this.optionKeys = optionKeys;
+        this.changed = changed;
+    }
+
+    @Override
+    public void add(SettingsMenuDialog.SettingsTable table){
+        TextButton button = new TextButton("", Styles.defaultt);
+        Runnable update = () -> button.setText(Core.bundle.get(
+            optionKeys[Mathf.clamp(Core.settings.getInt(name, def), 0, optionKeys.length - 1)]));
+        update.run();
+
+        button.clicked(() -> {
+            int v = (Core.settings.getInt(name, def) + 1) % optionKeys.length;
+            Core.settings.put(name, v);
+            update.run();
+            if(changed != null) changed.get(v);
+        });
+
+        table.table(Tex.button, t -> {
+            t.left().margin(10f);
+            if(icon != null) t.image(icon).size(20f).padRight(8f);
+            t.add(title, Styles.outlineLabel).left().growX().minWidth(0f).wrap().padRight(10f);
+            t.add(button).width(150f).height(42f);
+        }).width(StealthPathUiUtil.prefWidth()).left().padTop(6f);
+
+        addDesc(button);
         table.row();
     }
 }

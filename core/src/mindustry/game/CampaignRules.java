@@ -14,15 +14,12 @@ public class CampaignRules{
     public boolean rtsAI;
     public boolean clearSectorOnLose;
     public boolean pauseDisabled;
-    /** 敌方 AI 智能度：0 原版 / 1 智能 / 2 精锐。 */
-    public int aiLevel = 0;
 
     public void apply(Planet planet, Rules rules){
         rules.staticFog = rules.fog = fog;
         rules.hideSpawns = hideSpawns;
         rules.randomWaveAI = randomWaveAI;
         rules.pauseDisabled = pauseDisabled;
-        rules.aiLevel = aiLevel;
         rules.objectiveTimerMultiplier = difficulty.waveTimeMultiplier;
         if(planet.showRtsAIRule){
             boolean enabled = rtsAI && rules.attackMode; //if attackMode becomes false (waves enabled), turn off RTS AI

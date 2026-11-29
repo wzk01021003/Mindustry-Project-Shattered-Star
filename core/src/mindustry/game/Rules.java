@@ -69,11 +69,6 @@ public class Rules{
     public boolean fire = true;
     /** If true, air and ground units target random things each wave instead of only the core/generators. */
     public boolean randomWaveAI = false;
-    /**
-     * 敌方 AI 智能度。0 = 原版，1 = 智能，2 = 精锐。
-     * 只影响敌方队伍，玩家部队保持原版手感。
-     */
-    public int aiLevel = 0;
     /** EXPERIMENTAL! If true, blocks will update in units and share power. */
     public boolean unitPayloadUpdate = false;
     /** If true, units' payloads are destroy()ed when the unit is destroyed. */
