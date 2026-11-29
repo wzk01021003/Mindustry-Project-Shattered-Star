@@ -162,6 +162,7 @@ public abstract class ClientLauncher extends ApplicationCore implements Platform
 
         Musics.load();
         LegacyMusics.load();
+        ClassicMusics.load();
         Sounds.load();
 
         assets.loadRun("contentcreate", Content.class, () -> {

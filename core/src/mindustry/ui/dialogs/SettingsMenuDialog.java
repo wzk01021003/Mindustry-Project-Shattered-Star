@@ -782,6 +782,7 @@ public class SettingsMenuDialog extends BaseDialog{
                 for(Setting setting : list){
                     if(setting.name == null || setting.title == null) continue;
                     settings.remove(setting.name);
+                    setting.reset();
                 }
                 rebuild();
             }).margin(14).width(240f).pad(6);
@@ -801,27 +802,37 @@ public class SettingsMenuDialog extends BaseDialog{
 
             public abstract void add(SettingsTable table);
 
+            /** Called after the stored value is dropped by "reset to defaults", for settings that need to act on it. */
+            public void reset(){}
+
             public void addDesc(Element elem){
                 ui.addDescTooltip(elem, description);
             }
         }
 
-        /** Two-state picker: the modern soundtrack or the original v6 one. Applies immediately. */
+        /** Three-state picker: modern v8, original v6, or the pre-2019 Classic set. Applies immediately. */
         public static class MusicPackSetting extends Setting{
+            static final String[] packs = {"modern", "legacy", "classic"};
+
             public MusicPackSetting(){
-                super("legacy-music");
+                super("music-pack");
             }
 
-            boolean legacy(){
-                return control != null && control.sound != null ? control.sound.legacyMusicEnabled() : Core.settings.getBool("legacy-music", false);
+            String current(){
+                return control != null && control.sound != null ? control.sound.musicPack() : Core.settings.getString("music-pack", "modern");
             }
 
-            void apply(boolean value){
+            void apply(String pack){
                 if(control != null && control.sound != null){
-                    control.sound.setLegacyMusic(value);
+                    control.sound.setMusicPack(pack);
                 }else{
-                    Core.settings.put("legacy-music", value);
+                    Core.settings.put("music-pack", pack);
                 }
+            }
+
+            @Override
+            public void reset(){
+                apply("modern");
             }
 
             @Override
@@ -830,11 +841,16 @@ public class SettingsMenuDialog extends BaseDialog{
                 box.left();
 
                 TextButton button = new TextButton("", Styles.defaultt);
-                Runnable update = () -> button.setText(Core.bundle.get(legacy() ? "setting.legacy-music.legacy" : "setting.legacy-music.modern"));
+                Runnable update = () -> button.setText(Core.bundle.get("setting.music-pack." + current()));
                 update.run();
 
                 button.clicked(() -> {
-                    apply(!legacy());
+                    String cur = current();
+                    int idx = 0;
+                    for(int i = 0; i < packs.length; i++){
+                        if(packs[i].equals(cur)) idx = i;
+                    }
+                    apply(packs[(idx + 1) % packs.length]);
                     update.run();
                 });
 

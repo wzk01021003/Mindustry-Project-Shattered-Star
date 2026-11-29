@@ -28,8 +28,8 @@ public class SoundControl{
     public Seq<Music> darkMusic = Seq.with();
     /** music used explicitly after boss spawns */
     public Seq<Music> bossMusic = Seq.with();
-    /** modern track -> legacy (v6) counterpart, so call sites holding a {@link Musics} field still swap correctly */
-    public ObjectMap<Music, Music> legacyPairs = new ObjectMap<>();
+    /** modern track -> counterpart in the selected pack, so call sites holding a {@link Musics} field still swap correctly */
+    public ObjectMap<Music, Music> packPairs = new ObjectMap<>();
 
     public AudioBus uiBus = new AudioBus();
 
@@ -93,36 +93,62 @@ public class SoundControl{
     protected void reload(){
         current = null;
         fade = 0f;
-        boolean legacy = legacyActive();
-        if(legacy){
+        String pack = musicPack();
+
+        if(pack.equals("legacy")){
             //the v6 soundtrack has no "fine" track, ambient has one entry less
             ambientMusic = Seq.with(LegacyMusics.game1, LegacyMusics.game3, LegacyMusics.game6, LegacyMusics.game8, LegacyMusics.game9);
             darkMusic = Seq.with(LegacyMusics.game2, LegacyMusics.game5, LegacyMusics.game7, LegacyMusics.game4);
             bossMusic = Seq.with(LegacyMusics.boss1, LegacyMusics.boss2, LegacyMusics.game2, LegacyMusics.game5);
+        }else if(pack.equals("classic")){
+            //only six tracks and no scene split: ambient takes all of them, the tense pools lean on the faster ones
+            ambientMusic = Seq.with(ClassicMusics.wejuststarted, ClassicMusics.fairydust, ClassicMusics.hottub, ClassicMusics.shortestpath, ClassicMusics.asfarasitgets, ClassicMusics.whiletrue);
+            darkMusic = Seq.with(ClassicMusics.whiletrue, ClassicMusics.shortestpath, ClassicMusics.hottub);
+            bossMusic = Seq.with(ClassicMusics.whiletrue, ClassicMusics.shortestpath);
         }else{
             ambientMusic = Seq.with(Musics.game1, Musics.game3, Musics.game6, Musics.game8, Musics.game9, Musics.fine);
             darkMusic = Seq.with(Musics.game2, Musics.game5, Musics.game7, Musics.game4);
             bossMusic = Seq.with(Musics.boss1, Musics.boss2, Musics.game2, Musics.game5);
         }
 
-        legacyPairs.clear();
-        legacyPairs.put(Musics.boss1, LegacyMusics.boss1);
-        legacyPairs.put(Musics.boss2, LegacyMusics.boss2);
-        legacyPairs.put(Musics.editor, LegacyMusics.editor);
-        legacyPairs.put(Musics.game1, LegacyMusics.game1);
-        legacyPairs.put(Musics.game2, LegacyMusics.game2);
-        legacyPairs.put(Musics.game3, LegacyMusics.game3);
-        legacyPairs.put(Musics.game4, LegacyMusics.game4);
-        legacyPairs.put(Musics.game5, LegacyMusics.game5);
-        legacyPairs.put(Musics.game6, LegacyMusics.game6);
-        legacyPairs.put(Musics.game7, LegacyMusics.game7);
-        legacyPairs.put(Musics.game8, LegacyMusics.game8);
-        legacyPairs.put(Musics.game9, LegacyMusics.game9);
-        legacyPairs.put(Musics.land, LegacyMusics.land);
-        legacyPairs.put(Musics.launch, LegacyMusics.launch);
-        legacyPairs.put(Musics.menu, LegacyMusics.menu);
+        //every track a call site can hand to playMusic(), mapped into the selected pack
+        packPairs.clear();
+        if(pack.equals("legacy")){
+            packPairs.put(Musics.boss1, LegacyMusics.boss1);
+            packPairs.put(Musics.boss2, LegacyMusics.boss2);
+            packPairs.put(Musics.editor, LegacyMusics.editor);
+            packPairs.put(Musics.game1, LegacyMusics.game1);
+            packPairs.put(Musics.game2, LegacyMusics.game2);
+            packPairs.put(Musics.game3, LegacyMusics.game3);
+            packPairs.put(Musics.game4, LegacyMusics.game4);
+            packPairs.put(Musics.game5, LegacyMusics.game5);
+            packPairs.put(Musics.game6, LegacyMusics.game6);
+            packPairs.put(Musics.game7, LegacyMusics.game7);
+            packPairs.put(Musics.game8, LegacyMusics.game8);
+            packPairs.put(Musics.game9, LegacyMusics.game9);
+            packPairs.put(Musics.land, LegacyMusics.land);
+            packPairs.put(Musics.launch, LegacyMusics.launch);
+            packPairs.put(Musics.menu, LegacyMusics.menu);
+        }else if(pack.equals("classic")){
+            //the classic set has no dedicated menu/editor/boss tracks; scene entries get a fixed pick, the rest rotate
+            packPairs.put(Musics.menu, ClassicMusics.hottub);
+            packPairs.put(Musics.editor, ClassicMusics.fairydust);
+            packPairs.put(Musics.launch, ClassicMusics.wejuststarted);
+            packPairs.put(Musics.land, ClassicMusics.asfarasitgets);
+            packPairs.put(Musics.boss1, ClassicMusics.whiletrue);
+            packPairs.put(Musics.boss2, ClassicMusics.shortestpath);
+            packPairs.put(Musics.game1, ClassicMusics.wejuststarted);
+            packPairs.put(Musics.game2, ClassicMusics.whiletrue);
+            packPairs.put(Musics.game3, ClassicMusics.fairydust);
+            packPairs.put(Musics.game4, ClassicMusics.shortestpath);
+            packPairs.put(Musics.game5, ClassicMusics.whiletrue);
+            packPairs.put(Musics.game6, ClassicMusics.hottub);
+            packPairs.put(Musics.game7, ClassicMusics.asfarasitgets);
+            packPairs.put(Musics.game8, ClassicMusics.shortestpath);
+            packPairs.put(Musics.game9, ClassicMusics.wejuststarted);
+        }
 
-        Log.info("[SS] 音乐包：@（环境 @ / 紧张 @ / Boss @ 首）", legacy ? "旧版 v6" : "新版 v8", ambientMusic.size, darkMusic.size, bossMusic.size);
+        Log.info("[SS] 音乐包：@（环境 @ / 紧张 @ / Boss @ 首）", packName(pack), ambientMusic.size, darkMusic.size, bossMusic.size);
 
         //setup UI bus for all sounds that are in the UI folder
         for(var sound : Core.assets.getAll(Sound.class, new Seq<>())){
@@ -135,24 +161,46 @@ public class SoundControl{
         Events.fire(new MusicRegisterEvent());
     }
 
-    /** Whether the original (v6) soundtrack is used instead of the modern one. */
-    public boolean legacyMusicEnabled(){
-        return Core.settings.getBool("legacy-music", false);
+    /** Selected soundtrack pack: {@code modern} (v8), {@code legacy} (v6) or {@code classic} (Mindustry Classic). */
+    public String musicPack(){
+        //one-time migration: v14.6 only had a boolean, and a leftover key would hijack "reset to defaults"
+        if(!Core.settings.has("music-pack") && Core.settings.has("legacy-music")){
+            Core.settings.put("music-pack", Core.settings.getBool("legacy-music", false) ? "legacy" : "modern");
+            Core.settings.remove("legacy-music");
+        }
+
+        String v = Core.settings.getString("music-pack", "modern");
+        if(!v.equals("modern") && !v.equals("legacy") && !v.equals("classic")) v = "modern";
+        if(v.equals("legacy") && !LegacyMusics.available()) v = "modern";
+        if(v.equals("classic") && !ClassicMusics.available()) v = "modern";
+        return v;
     }
 
-    /** Whether the legacy soundtrack is selected *and* fully shipped. */
-    public boolean legacyActive(){
-        return legacyMusicEnabled() && LegacyMusics.available();
+    public boolean packActive(String pack){
+        return musicPack().equals(pack);
+    }
+
+    public static String packName(String pack){
+        switch(pack){
+            case "legacy": return "旧版 v6";
+            case "classic": return "经典 2017";
+            default: return "新版 v8";
+        }
     }
 
     /** Switches soundtracks immediately: the current track stops and the new set is picked up on the next update. */
-    public void setLegacyMusic(boolean legacy){
-        if(legacy && !LegacyMusics.available()){
-            Log.warn("[SS] 旧版音乐文件不完整，保持新版音乐");
+    public void setMusicPack(String pack){
+        if(pack.equals("legacy") && !LegacyMusics.available()){
+            Log.warn("[SS] 旧版音乐文件不完整，保持当前音乐");
+            return;
+        }
+        if(pack.equals("classic") && !ClassicMusics.available()){
+            Log.warn("[SS] 经典版音乐文件不完整，保持当前音乐");
             return;
         }
 
-        Core.settings.put("legacy-music", legacy);
+        Core.settings.put("music-pack", pack);
+        Core.settings.remove("legacy-music");
         if(current != null){
             current.stop();
             current = null;
@@ -163,10 +211,10 @@ public class SoundControl{
         reload();
     }
 
-    /** Maps a modern track to its legacy counterpart, when the legacy soundtrack is selected. */
+    /** Maps a track to its counterpart in the selected pack, when a non-modern pack is active. */
     public @Nullable Music resolve(@Nullable Music music){
-        if(music == null || !legacyActive()) return music;
-        return legacyPairs.get(music, music);
+        if(music == null) return null;
+        return packPairs.get(music, music);
     }
 
     public void stop(){
@@ -353,6 +401,7 @@ public class SoundControl{
             current.setLooping(true);
             current.setVolume(fade = 0f);
             current.play();
+            Log.debug("[SS] 播放曲目：@", current.file == null ? "?" : current.file.name());
             silenced = false;
         }else if(current == music && music != null){
             //fade in the playing track
