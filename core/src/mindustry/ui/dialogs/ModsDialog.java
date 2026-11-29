@@ -254,7 +254,7 @@ public class ModsDialog extends BaseDialog{
                                     String shortDesc = mod.meta.shortDescription();
 
                                     text.add("[accent]" + Strings.stripColors(mod.meta.displayName) + "\n"
-                                        + (mod.enabled() || hideDisabled ? (shortDesc.length() > 0 ? "[lightgray]" + shortDesc : "") : Core.bundle.get(mod.failed() ? "mod.failed" : "mod.disabled")))
+                                        + (mod.enabled() || hideDisabled ? (shortDesc.length() > 0 ? "[lightgray]" + shortDesc : "") : Core.bundle.get(mod.failed() ? "mod.failed" : "mod.disabled")) + (mod.builtin ? "\n[accent]内置模组 · 不可关闭" : ""))
                                     .ellipsis(true).top().width(300f).growX().left();
 
                                     text.row();
@@ -273,7 +273,7 @@ public class ModsDialog extends BaseDialog{
                                 right.button(mod.enabled() ? Icon.downOpen : Icon.upOpen, Styles.clearNonei, () -> {
                                     mods.setEnabled(mod, !mod.enabled());
                                     setup();
-                                }).size(50f).disabled(!mod.isSupported());
+                                }).size(50f).disabled(!mod.isSupported() || mod.builtin);
 
                                 right.button(mod.hasSteamID() ? Icon.link : Icon.trash, Styles.clearNonei, () -> {
                                     if(!mod.hasSteamID()){
@@ -285,7 +285,7 @@ public class ModsDialog extends BaseDialog{
                                     }else{
                                         platform.viewListing(mod);
                                     }
-                                }).size(50f);
+                                }).size(50f).disabled(mod.builtin);
 
                                 if(steam && !mod.hasSteamID()){
                                     right.row();

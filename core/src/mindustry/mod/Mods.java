@@ -630,6 +630,15 @@ public class Mods implements Loadable{
             Log.err("[Shattered Star] Failed to register built-in content", t);
         }
 
+        // Neon is released from builtin-mods/ into the mods directory at startup;
+        // mark it as built-in so it can never be disabled or removed.
+        mods.each(m -> {
+            if(m.name.equals("neon")){
+                m.builtin = true;
+                m.state = ModState.enabled;
+            }
+        });
+
         sortMods();
         buildFiles();
     }
@@ -1023,6 +1032,8 @@ public class Mods implements Loadable{
 
     /** Makes a mod enabled or disabled. shifts it.*/
     public void setEnabled(LoadedMod mod, boolean enabled){
+        // Built-in mods are part of the game itself and must stay enabled.
+        if(mod.builtin) return;
         if(mod.enabled() != enabled){
             Core.settings.put("mod-" + mod.name + "-enabled", enabled);
             Core.settings.put("mod-" + mod.name + "-failed", false);
@@ -1318,6 +1329,8 @@ public class Mods implements Loadable{
         public @Nullable Texture iconTexture;
         /** Class loader for JAR mods. Null if the mod isn't loaded or this isn't a jar mod. */
         public @Nullable ClassLoader loader;
+        /** Built-in mods are shipped inside the game and cannot be disabled by the player. */
+        public boolean builtin = false;
 
         public LoadedMod(Fi file, Fi root, Mod main, ClassLoader loader, ModMeta meta){
             this.root = root;

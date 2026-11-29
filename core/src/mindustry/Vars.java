@@ -417,8 +417,10 @@ public class Vars implements Loadable{
         //Neon 是纯客户端模组：headless（服务端、单元测试）没有 Core.scene，
         //其 PatchViewer 会在 WorldLoadEvent 里建 Label 而空指针，故只对客户端释放
         if(!headless){
-            //-ss1 对应本仓库 neon-src/ 的改动版（简介/风险确认/去遥测）
-            releaseBuiltinMod("Neon.jar", "N19-ss1");
+            //内置 Neon 不可关闭：覆盖历史遗留的禁用状态，确保每次启动都加载
+            Core.settings.put("mod-neon-enabled", true);
+            //-ss2 对应本仓库 neon-src/ 的改动版（默认全关/闪烁修复/去遥测）
+            releaseBuiltinMod("Neon.jar", "N19-ss2");
         }
     }
 
