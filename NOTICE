@@ -2,7 +2,8 @@ Mindustry: Project Shattered Star — 第三方组件与许可证声明
 ==========================================================
 
 「碎星计划」(Project Shattered Star) 是 Anuken/Mindustry v160.7（v8 Build 160.7）
-源码的 fork，直接修改 `core/src` 下的原版源码，并随二进制包内置一个第三方模组。
+源码的 fork，直接修改 `core/src` 下的原版源码，并随二进制包内置若干第三方模组
+（均为独立模组文件，首次启动释放到 mods 目录，不并入本体源码）。
 本文件列出随包分发的全部第三方组件及其授权条件。
 
 对 Mindustry 本体
@@ -58,6 +59,13 @@ Mindustry: Project Shattered Star — 第三方组件与许可证声明
          修改后的完整源码在本仓库 neon-src/，构建说明见其 BUILD.md。
    说明：GPL-3.0 与本体一致，可按 GPL-3.0 再分发；再分发时须保留署名、
          许可证全文，并提供 neon-src/ 对应的源码。
+   分发方式：作者于 2026-12-04 明确要求「不并入本体、只以模组形式分发并做兼容适配」，
+         本项目据此只在 mods 目录投放独立 jar，不将其源码编译进 Mindustry.jar。
+
+5. RecipeBook（配方速查）0.10.3（内置模组，随包释放到 mods 目录）
+   作者：DSH
+   内容：纯脚本模组，`scripts/main.js` 提供「点材料看配方/用途」的界面增强。
+   分发：按作者提供的源码包原样打包为 RecipeBook.jar，未改动脚本与元数据。
 
 「Mindustry」名称及商标归原权利人所有。本作品为非官方、非商业的同人衍生作品，
 与 Anuken / Mindustry 原作者、AutoBuild 作者均无隶属关系，也未获其背书。

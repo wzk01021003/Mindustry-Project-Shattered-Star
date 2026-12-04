@@ -405,8 +405,10 @@ public class Vars implements Loadable{
      * <ul>
      *   <li>AutoBuild — © Maiolao，CC BY-NC-SA 4.0（约定不可商业使用、不可并入 GPL 源码），
      *       https://github.com/Parallelopiped/Mindustry-Autobuild</li>
-     *   <li>Neon — © DeterMination (BEK)，GPL-3.0。内置的是修改版（补模块简介、
-     *       加风险确认、移除 PostHog 上报），修改后的源码在 neon-src/。</li>
+     *   <li>Neon — © DeterMination (BEK)，GPL-3.0。按作者要求只以独立模组形式随包分发，
+     *       不并入本体源码；内置的是兼容改版（补模块简介、加风险确认、移除 PostHog 上报），
+     *       构建源在 neon-src/。</li>
+     *   <li>RecipeBook — © DSH，脚本模组 0.10.3，原样打包随包分发。</li>
      * </ul>
      *
      * <p>用版本戳避免每次启动重复复制；升级时改版本号即可。
@@ -421,6 +423,8 @@ public class Vars implements Loadable{
             Core.settings.put("mod-neon-enabled", true);
             //-ss3：新增「单位索敌延迟」四档设置（偷袭小道模块内）
             releaseBuiltinMod("Neon.jar", "N19-ss3");
+            //RecipeBook：纯脚本模组，界面功能，headless 下无意义
+            releaseBuiltinMod("RecipeBook.jar", "0.10.3-ss1");
         }
     }
 
