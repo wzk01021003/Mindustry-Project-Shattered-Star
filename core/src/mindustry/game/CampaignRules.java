@@ -14,12 +14,18 @@ public class CampaignRules{
     public boolean rtsAI;
     public boolean clearSectorOnLose;
     public boolean pauseDisabled;
+    /** 多层地图：每张地图额外生成一层地下。默认关闭，不影响原版玩法。 */
+    public boolean multiLayer = false;
+    /** 多层地图：冻结玩家不在的层，冻结层按核心平均输入持续产出。 */
+    public boolean freezeInactiveLayers = true;
 
     public void apply(Planet planet, Rules rules){
         rules.staticFog = rules.fog = fog;
         rules.hideSpawns = hideSpawns;
         rules.randomWaveAI = randomWaveAI;
         rules.pauseDisabled = pauseDisabled;
+        rules.multiLayer = multiLayer;
+        rules.freezeInactiveLayers = freezeInactiveLayers;
         rules.objectiveTimerMultiplier = difficulty.waveTimeMultiplier;
         if(planet.showRtsAIRule){
             boolean enabled = rtsAI && rules.attackMode; //if attackMode becomes false (waves enabled), turn off RTS AI

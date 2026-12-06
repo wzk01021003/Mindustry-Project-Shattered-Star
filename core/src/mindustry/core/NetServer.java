@@ -521,6 +521,18 @@ public class NetServer implements ApplicationListener{
                 netServer.sendWorldData(player);
             }
         });
+
+        clientCommands.<Player>register("multilayer", "[测试] 把当前地图扩展为双层", (args, player) -> {
+            if(state.rules.multiLayer && world.width() % Layers.count == 0){
+                player.sendMessage("[scarlet]当前地图已经是双层。");
+                return;
+            }
+
+            state.rules.multiLayer = true;
+            world.expandLayers();
+            world.endMapLoad();
+            player.sendMessage("[green]已扩展为双层地图。");
+        });
     }
 
     public int votesRequired(){

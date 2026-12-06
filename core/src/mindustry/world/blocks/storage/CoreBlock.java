@@ -905,6 +905,10 @@ public class CoreBlock extends StorageBlock{
                     }
                     noEffect = false;
                 }else{
+                    //多层：统计该层核心的真实输入，作为冻结期间的产出速率
+                    if(Layers.enabled() && team == state.rules.defaultTeam && tile != null){
+                        Layers.economy(Layers.of(tile.x)).handleInput(item, 1);
+                    }
                     super.handleItem(source, item);
                 }
             }else if(((state.rules.coreIncinerates && items.get(item) >= storageCapacity) || incinerate) && !noEffect){

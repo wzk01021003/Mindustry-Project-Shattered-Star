@@ -662,6 +662,8 @@ abstract class UnitComp implements Healthc, Physicsc, Hitboxc, Statusc, Teamc, I
 
     @Override
     public void update(){
+        //多层：冻结层的单位全部静止（玩家除外）
+        if(!isPlayer() && !Layers.updatingWorld(x)) return;
 
         //部件系统：先结算部件带来的属性变化，再跑单位自身逻辑
         Components.update(self());

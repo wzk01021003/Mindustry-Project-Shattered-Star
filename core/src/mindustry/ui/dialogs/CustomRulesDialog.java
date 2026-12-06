@@ -12,6 +12,7 @@ import arc.util.serialization.*;
 import mindustry.*;
 import mindustry.ai.*;
 import mindustry.audio.*;
+import mindustry.core.Layers;
 import mindustry.content.*;
 import mindustry.ctype.*;
 import mindustry.editor.*;
@@ -153,6 +154,11 @@ public class CustomRulesDialog extends BaseDialog{
         check("@rules.waitForWaveToEnd", b -> rules.waitEnemies = b, () -> rules.waitEnemies, () -> rules.waves && rules.waveTimer);
         check("@rules.randomwaveai", b -> rules.randomWaveAI = b, () -> rules.randomWaveAI, () -> rules.waves);
         check("@rules.stealthpath", b -> Core.settings.put("sp-enabled", b), () -> Core.settings.getBool("sp-enabled", true));
+        check("@rules.multilayer", b -> {
+            rules.multiLayer = b;
+            Layers.setMultilayerPref(b);
+        }, () -> rules.multiLayer || Layers.multilayerPref());
+        check("@rules.freezelayers", b -> rules.freezeInactiveLayers = b, () -> rules.freezeInactiveLayers, () -> rules.multiLayer);
         check("@rules.wavespawnatcores", b -> rules.wavesSpawnAtCores = b, () -> rules.wavesSpawnAtCores, () -> rules.waves);
         check("@rules.airUseSpawns", b -> rules.airUseSpawns = b, () -> rules.airUseSpawns, () -> rules.waves);
         numberi("@rules.wavelimit", f -> rules.winWave = f, () -> rules.winWave, () -> rules.waves, 0, Integer.MAX_VALUE);

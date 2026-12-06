@@ -14,6 +14,34 @@ public class EmpBulletType extends BasicBulletType{
     public boolean hitUnits = true;
     public float unitDamageScl = 0.7f;
 
+    /** 近炸引信半径，0 为关闭。 */
+    public float fuseRadius = 0f;
+    /** 出膛后多少帧内不触发引信，防止贴脸自爆。 */
+    public float fuseDelay = 2f;
+    /** 只在弹体前方这个半角内触发，180 为不限制方向。 */
+    public float fuseCone = 90f;
+
+    @Override
+    public void update(Bullet b){
+        super.update(b);
+
+        if(fuseRadius <= 0f || b.time < fuseDelay || b.absorbed || !b.isAdded()) return;
+
+        boolean[] triggered = {false};
+
+        Units.nearbyEnemies(b.team, b.x, b.y, fuseRadius, u -> {
+            if(!triggered[0] && u.hittable() && u.checkTarget(collidesAir, collidesGround)
+                    && Angles.angleDist(b.rotation(), b.angleTo(u)) <= fuseCone){
+                triggered[0] = true;
+            }
+        });
+
+        if(triggered[0]){
+            hit(b);
+            b.remove();
+        }
+    }
+
     @Override
     public void hit(Bullet b, float x, float y, boolean createFrags){
         super.hit(b, x, y, createFrags);

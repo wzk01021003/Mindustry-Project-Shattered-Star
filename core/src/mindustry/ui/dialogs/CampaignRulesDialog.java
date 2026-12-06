@@ -7,6 +7,7 @@ import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import mindustry.*;
 import mindustry.ai.*;
+import mindustry.core.Layers;
 import mindustry.game.*;
 import mindustry.gen.*;
 import mindustry.type.*;
@@ -86,6 +87,11 @@ public class CampaignRulesDialog extends BaseDialog{
                 check("@rules.invasions", b -> rules.sectorInvasion = b, () -> rules.sectorInvasion);
             }
 
+            check("@rules.multilayer", b -> {
+                rules.multiLayer = b;
+                Layers.setMultilayerPref(b);
+            }, () -> rules.multiLayer || Layers.multilayerPref());
+            check("@rules.freezelayers", b -> rules.freezeInactiveLayers = b, () -> rules.freezeInactiveLayers, () -> rules.multiLayer);
             check("@rules.fog", b -> rules.fog = b, () -> rules.fog);
             check("@rules.hidespawns", b -> rules.hideSpawns = b, () -> rules.hideSpawns);
             check("@rules.randomwaveai", b -> rules.randomWaveAI = b, () -> rules.randomWaveAI);

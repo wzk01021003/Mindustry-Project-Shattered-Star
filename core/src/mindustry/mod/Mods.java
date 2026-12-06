@@ -893,9 +893,26 @@ public class Mods implements Loadable{
         }
     }
 
+    /**
+     * 运行随本体分发的内置脚本（不属于任何模组，不出现在模组列表里）。
+     * @param name 日志中显示的名字
+     * @param file 脚本文件，通常位于 assets/builtin-scripts/
+     */
+    public boolean runBuiltinScript(String name, Fi file){
+        if(skipModCode || file == null || !file.exists()) return false;
+        try{
+            if(scripts == null) scripts = platform.createScripts();
+            boolean ok = scripts.runBuiltin(name, file);
+            if(!ok) Log.err("Failed to run builtin script @", name);
+            return ok;
+        }catch(Throwable t){
+            Log.err("Failed to load builtin script @", name, t);
+            return false;
+        }
+    }
+
     /** Creates all the content found in mod files. */
     public void loadContent(){
-
         //load class mod content first
         for(LoadedMod mod : orderedMods()){
             //hidden mods can't load content

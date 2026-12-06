@@ -24,6 +24,7 @@ import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.blocks.distribution.*;
 import mindustry.world.blocks.environment.*;
 import mindustry.world.blocks.heat.*;
+import mindustry.world.blocks.layer.*;
 import mindustry.world.blocks.legacy.*;
 import mindustry.world.blocks.liquid.*;
 import mindustry.world.blocks.logic.*;
@@ -119,6 +120,9 @@ public class Blocks{
     //transport
     conveyor, titaniumConveyor, plastaniumConveyor, armoredConveyor, distributor, junction, itemBridge, phaseConveyor, sorter, invertedSorter, router,
     overflowGate, underflowGate, unloader, massDriver,
+
+    //layer transport
+    layerShaft,
 
     //transport - alternate
     duct, armoredDuct, ductRouter, overflowDuct, underflowDuct, ductBridge, ductUnloader,
@@ -2175,6 +2179,11 @@ public class Blocks{
         }};
 
         //erekir transport blocks
+
+        layerShaft = new LayerShaft("layer-shaft"){{
+            requirements(Category.distribution, BuildVisibility.hidden, with(Items.copper, 30, Items.lead, 20, Items.silicon, 10));
+            researchCost = with(Items.copper, 100, Items.lead, 50, Items.silicon, 30);
+        }};
 
         duct = new Duct("duct"){{
             requirements(Category.distribution, with(Items.beryllium, 1));

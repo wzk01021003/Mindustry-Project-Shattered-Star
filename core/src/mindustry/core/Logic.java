@@ -545,6 +545,9 @@ public class Logic implements ApplicationListener{
 
                 logicVars.update();
 
+                //多层：刷新活动层、累计冻结时长、采样核心经济
+                Layers.update(Time.delta);
+
                 //weather is serverside
                 if(!net.client() && !state.isEditor()){
                     updateWeather();

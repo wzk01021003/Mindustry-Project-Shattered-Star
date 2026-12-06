@@ -170,6 +170,11 @@ public abstract class ClientLauncher extends ApplicationCore implements Platform
             content.loadColors();
         }, () -> {
             mods.loadScripts();
+            //内置脚本：配方速查（不属于模组；玩家自行装了同名模组且启用时以模组为准）
+            var recipeMod = mods.getMod("recipebook");
+            if(!headless && (recipeMod == null || !recipeMod.enabled())){
+                mods.runBuiltinScript("recipebook", Core.files.internal("builtin-scripts/recipebook/main.js"));
+            }
             content.createModContent();
         });
 

@@ -35,6 +35,14 @@ public class World{
     public int tileChanges = 1, floorChanges = 1;
 
     private boolean generating, invalidMap;
+    private boolean layersExpanded;
+    /** 本次加载是否要求多层：取加载开始前的规则，不受存档内规则覆盖影响。 */
+    private boolean pendingMultiLayer;
+
+    /** 当前世界是否已经扩展为拼接式双层。 */
+    public boolean layersExpanded(){
+        return layersExpanded;
+    }
     private ObjectMap<Map, Runnable> customMapLoaders = new ObjectMap<>();
 
     public World(){
@@ -44,6 +52,7 @@ public class World{
         Events.on(WorldLoadEvent.class, e -> {
             tileChanges = -1;
             floorChanges = -1;
+            Layers.reset();
 
             //make each building check if it can update in the given map area
             for(var build : Groups.build){
@@ -207,6 +216,9 @@ public class World{
      */
     public void beginMapLoad(){
         generating = true;
+        layersExpanded = false;
+        //存档里的规则会覆盖 state.rules，先记住调用方是否要求多层
+        pendingMultiLayer = Layers.multilayerPref() || (state.rules != null && state.rules.multiLayer);
         Events.fire(new WorldLoadBeginEvent());
     }
 
@@ -215,6 +227,15 @@ public class World{
      * A WorldLoadEvent will be fire.
      */
     public void endMapLoad(){
+        //多层：在一切缓存建立前把地图扩成两层
+        //存档若自带多层标记，说明地形已经是拼接图，只需确认状态
+        if(pendingMultiLayer && !layersExpanded){
+            expandLayers();
+        }else if(state.rules.multiLayer){
+            layersExpanded = true;
+        }
+        Layers.refresh();
+
         Events.fire(new WorldLoadEndEvent());
 
         for(Tile tile : tiles){
@@ -239,6 +260,111 @@ public class World{
 
     public Rect getQuadBounds(Rect in){
         return in.set(-finalWorldBounds, -finalWorldBounds, width() * tilesize + finalWorldBounds * 2, height() * tilesize + finalWorldBounds * 2);
+    }
+
+    /**
+     * 把当前单层地图扩展为双层：左半保留原地形与建筑，右半生成地下洞穴。
+     * 必须在 endMapLoad 建立缓存之前调用。
+     */
+    public void expandLayers(){
+        if(layersExpanded) return;
+        layersExpanded = true;
+
+        int oldWidth = width(), height = height();
+        Tiles expanded = new Tiles(oldWidth * Layers.count, height);
+
+        //左半复用原 Tile 对象，建筑与实体引用保持不变
+        for(int y = 0; y < height; y++){
+            for(int x = 0; x < oldWidth; x++){
+                Tile tile = tiles.get(x, y);
+                if(tile != null) expanded.set(x, y, tile);
+            }
+        }
+
+        //生成期间避免 Tile 构造触发渲染/索引事件
+        boolean wasGenerating = generating;
+        generating = true;
+        try{
+            tiles = expanded;
+            generateUnderground(oldWidth, height);
+        }finally{
+            generating = wasGenerating;
+        }
+
+        //存档里的规则可能把开关冲掉，这里明确写回，保证运行时判定一致
+        state.rules.multiLayer = true;
+        Layers.refresh();
+    }
+
+    /** 右半生成地下洞穴：噪声挖空 + 岩壁边界 + 矿脉 + 一个起步核心。 */
+    private void generateUnderground(int w, int h){
+        int seed = Mathf.random(0, 99999);
+        float freq = 0.055f;
+
+        for(int y = 0; y < h; y++){
+            for(int x = 0; x < w; x++){
+                int wx = x + w;
+                boolean border = x < 2 || y < 2 || x >= w - 2 || y >= h - 2;
+                float n = Simplex.noise2d(seed, x * freq, y * freq, 4, 0.55, 1.0);
+
+                Tile tile;
+                if(border || n > 0.30f){
+                    tile = new Tile(wx, y, Blocks.stone, Blocks.air, Blocks.stoneWall);
+                }else{
+                    Block ore = null;
+                    float oreNoise = Simplex.noise2d(seed + 7, x * 0.11f, y * 0.11f, 2, 0.5, 1.0);
+                    if(oreNoise > 0.62f) ore = Blocks.oreCopper;
+                    else if(oreNoise < -0.62f) ore = Blocks.oreLead;
+
+                    tile = new Tile(wx, y, Blocks.stone, ore == null ? Blocks.air : ore, Blocks.air);
+                }
+                tiles.set(wx, y, tile);
+            }
+        }
+
+        //地下起步核心，保证玩家下去后能建造
+        int coreX = w + w / 2, coreY = h / 2;
+        boolean wasGen = generating;
+        //放置建筑会走完整变更流程，生成态下会被跳过，这里临时退出生成态
+        generating = false;
+        try{
+            for(int dx = -1; dx <= 1; dx++){
+                for(int dy = -1; dy <= 1; dy++){
+                    Tile clear = tiles.get(coreX + dx, coreY + dy);
+                    if(clear != null) clear.setBlock(Blocks.air);
+                }
+            }
+            Tile coreTile = tiles.get(coreX, coreY);
+            if(coreTile != null){
+                coreTile.setBlock(Blocks.coreShard, state.rules.defaultTeam);
+            }
+
+            //成对放置层间竖井：地表核心附近 + 地下同位置
+            int shaftX = w / 2 + 3;
+            int[] surfaceSpot = findOpen(shaftX, h / 2);
+            int[] undergroundSpot = findOpen(w + shaftX, h / 2);
+            if(surfaceSpot != null && undergroundSpot != null){
+                tiles.get(surfaceSpot[0], surfaceSpot[1]).setBlock(Blocks.layerShaft, state.rules.defaultTeam);
+                tiles.get(undergroundSpot[0], undergroundSpot[1]).setBlock(Blocks.layerShaft, state.rules.defaultTeam);
+            }
+        }finally{
+            generating = wasGen;
+        }
+    }
+
+    /** 螺旋搜索最近的可站立格，用于放置竖井。 */
+    private int[] findOpen(int cx, int cy){
+        for(int r = 0; r <= 24; r++){
+            for(int dx = -r; dx <= r; dx++){
+                for(int dy = -r; dy <= r; dy++){
+                    if(r > 0 && Math.abs(dx) != r && Math.abs(dy) != r) continue;
+
+                    int x = cx + dx, y = cy + dy;
+                    if(tiles.in(x, y) && passable(x, y)) return new int[]{x, y};
+                }
+            }
+        }
+        return null;
     }
 
     public void setGenerating(boolean gen){

@@ -307,6 +307,13 @@ public class Renderer implements ApplicationListener{
 
         camera.update();
 
+        //多层：把相机限制在活动层内，避免直接看到另一层
+        if(Layers.enabled() && !state.isEditor() && player != null){
+            float layerWidth = Layers.width() * tilesize;
+            float minX = Layers.active * layerWidth;
+            camera.position.x = Mathf.clamp(camera.position.x, minX, minX + layerWidth);
+        }
+
         if(Float.isNaN(camera.position.x) || Float.isNaN(camera.position.y)){
             camera.position.set(player);
         }

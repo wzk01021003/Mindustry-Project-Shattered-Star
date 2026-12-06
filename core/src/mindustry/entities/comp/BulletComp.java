@@ -156,6 +156,9 @@ abstract class BulletComp implements Timedc, Damagec, Hitboxc, Teamc, Posc, Draw
 
     @Override
     public void update(){
+        //多层：冻结层的子弹停在原地
+        if(!Layers.updatingWorld(x)) return;
+
         //for one frame, bullets do not move - this is because bullet.update() is called immediately after the weapon updates
         //if the bullet moved immediately, it would spawn visually offset from the weapon at low FPS values
         if(!justSpawned){

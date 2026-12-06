@@ -2268,6 +2268,8 @@ abstract class BuildingComp implements Posc, Teamc, Healthc, Buildingc, Timerc, 
     @Replace
     @Override
     public void update(){
+        //多层：冻结层停止一切建筑逻辑
+        if(tile != null && !Layers.updatingX(tile.x)) return;
 
         //TODO refactor to separate loop?
         if((timeScaleDuration -= Time.delta) <= 0f){

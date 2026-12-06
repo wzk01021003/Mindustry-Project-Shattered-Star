@@ -126,6 +126,8 @@ public class WaveSpawner{
         if(state.hasSpawns()){
             for(Tile spawn : spawns){
                 if(filterPos != -1 && filterPos != spawn.pos()) continue;
+                //多层：冻结层不生成敌人
+                if(!Layers.updatingX(spawn.x)) continue;
 
                 cons.accept(spawn.worldx(), spawn.worldy(), true);
             }
@@ -177,6 +179,8 @@ public class WaveSpawner{
 
         for(Tile tile : spawns){
             if(filterPos != -1 && filterPos != tile.pos()) continue;
+            //多层：冻结层不生成敌人
+            if(!Layers.updatingX(tile.x)) continue;
 
             if(!state.rules.airUseSpawns){
                 float angle = Angles.angle(world.width() / 2f, world.height() / 2f, tile.x, tile.y);

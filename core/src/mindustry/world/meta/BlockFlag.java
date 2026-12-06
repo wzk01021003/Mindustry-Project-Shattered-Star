@@ -32,10 +32,11 @@ public enum BlockFlag{
     hasFogRadius,
     steamVent,
     blockRepair,
-    synced;
+    synced,
+    wall;
 
     public final static BlockFlag[] all = values();
 
     /** Values for logic only. Filters out some internal flags. */
-    public final static BlockFlag[] allLogic = {core, storage, generator, turret, factory, repair, battery, reactor, drill, shield};
+    public final static BlockFlag[] allLogic = {core, storage, generator, turret, factory, repair, battery, reactor, drill, shield, wall};
 }

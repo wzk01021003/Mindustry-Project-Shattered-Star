@@ -91,6 +91,16 @@ public class Scripts implements Disposable{
         currentMod = null;
     }
 
+    /** 运行随游戏本体分发的脚本（不属于任何模组）。 */
+    public boolean runBuiltin(String name, Fi file){
+        //让脚本里的 print()/日志带上可读的名字，而不是默认的 none/base.js
+        try{
+            context.evaluateString(scope, "modName = \"" + name + "\"\nscriptName = \"" + file.name() + "\"", "initscript.js", 1);
+        }catch(Throwable ignored){
+        }
+        return run(file.readString(), name, true);
+    }
+
     private boolean run(String script, String file, boolean wrap){
         try{
             if(currentMod != null && wrap){

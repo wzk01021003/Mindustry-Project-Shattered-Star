@@ -408,8 +408,10 @@ public class Vars implements Loadable{
      *   <li>Neon — © DeterMination (BEK)，GPL-3.0。按作者要求只以独立模组形式随包分发，
      *       不并入本体源码；内置的是兼容改版（补模块简介、加风险确认、移除 PostHog 上报），
      *       构建源在 neon-src/。</li>
-     *   <li>RecipeBook — © DSH，脚本模组 0.10.3，原样打包随包分发。</li>
      * </ul>
+     *
+     * <p>RecipeBook（© DSH）自 v15.0 起不再是模组，改为随本体分发的内置脚本
+     * （assets/builtin-scripts/recipebook/main.js），因此这里还要清掉旧版释放的文件。
      *
      * <p>用版本戳避免每次启动重复复制；升级时改版本号即可。
      */
@@ -423,8 +425,9 @@ public class Vars implements Loadable{
             Core.settings.put("mod-neon-enabled", true);
             //-ss3：新增「单位索敌延迟」四档设置（偷袭小道模块内）
             releaseBuiltinMod("Neon.jar", "N19-ss3");
-            //RecipeBook：纯脚本模组，界面功能，headless 下无意义
-            releaseBuiltinMod("RecipeBook.jar", "0.10.3-ss1");
+            //RecipeBook 自 v15.0 起改为内置脚本（assets/builtin-scripts），
+            //清掉 v14.9 释放过的模组文件，避免同一个功能挂两遍
+            removeBuiltinMod("RecipeBook.jar", "0.10.3-ss1");
         }
     }
 
@@ -445,6 +448,24 @@ public class Vars implements Loadable{
             //释放失败不阻断启动：模组缺失时游戏照常运行
             Log.warn("[SS] 释放内置模组失败: @", fileName);
             Log.err(t);
+        }
+    }
+
+    /** 删除旧版本释放过、现在已并入本体的内置模组文件（只删我们放的那一份）。 */
+    private static void removeBuiltinMod(String fileName, String releasedVersion){
+        if(modDirectory == null) return;
+        try{
+            Fi dst = modDirectory.child(fileName);
+            Fi stamp = modDirectory.child("." + fileName + ".version");
+            if(!dst.exists() || !stamp.exists()) return;
+            // 玩家自己装的版本（版本戳对不上）保留，启动时会优先使用
+            if(!releasedVersion.equals(stamp.readString().trim())) return;
+
+            dst.delete();
+            stamp.delete();
+            Log.info("[SS] 已移除并回收到本体: @", fileName);
+        }catch(Throwable t){
+            Log.warn("[SS] 清理内置模组失败: @", fileName);
         }
     }
 

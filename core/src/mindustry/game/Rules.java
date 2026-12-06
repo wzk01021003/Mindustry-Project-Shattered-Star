@@ -211,6 +211,10 @@ public class Rules{
     public Color ambientLight = new Color(0.01f, 0.01f, 0.04f, 0.99f);
     /** Whether units produce light when lighting is enabled. */
     public boolean unitLight = true;
+    /** 该地图是否启用多层（地表 + 地下）。地图宽度会被扩展为两倍。 */
+    public boolean multiLayer = false;
+    /** 是否冻结玩家不在的层：冻结层停止模拟，切回时按核心平均输入结算离线产出。 */
+    public boolean freezeInactiveLayers = true;
     /** team of the player by default. */
     public Team defaultTeam = Team.sharded;
     /** team of the enemy in waves/sectors. */

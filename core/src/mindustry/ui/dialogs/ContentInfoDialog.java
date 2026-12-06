@@ -20,6 +20,9 @@ import static mindustry.Vars.*;
 
 public class ContentInfoDialog extends BaseDialog{
 
+    /** 额外的信息区块（内置功能 / 模组都可以往这里加，互不覆盖）。 */
+    public static final Seq<ContentInfoExtension> extensions = new Seq<>();
+
     public ContentInfoDialog(){
         super("@info.title");
 
@@ -120,6 +123,15 @@ public class ContentInfoDialog extends BaseDialog{
         }
 
         content.displayExtra(table);
+
+        //扩展内容：单个扩展出错不能影响整个面板
+        for(ContentInfoExtension extension : extensions){
+            try{
+                extension.append(table, content);
+            }catch(Throwable t){
+                Log.err("Content info extension failed", t);
+            }
+        }
 
         ScrollPane pane = new ScrollPane(table);
         table.marginRight(30f);

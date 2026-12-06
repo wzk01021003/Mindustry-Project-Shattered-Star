@@ -110,16 +110,16 @@ public class UnitTypes{
                 y = 2f;
                 top = false;
                 ejectEffect = Fx.casing1;
-                bullet = new BasicBulletType(2.5f, 9){{
+                bullet = new BasicBulletType(5f, 9){{
                     width = 7f;
                     height = 9f;
-                    lifetime = 60f;
+                    lifetime = 30f;
                 }};
             }});
             //部件系统：履带 / 装甲 / 供弹机构
-            components.add(mindustry.components.ComponentPresets.tracks());
+            /*components.add(mindustry.components.ComponentPresets.tracks());
             components.add(mindustry.components.ComponentPresets.plating());
-            components.add(mindustry.components.ComponentPresets.precisionBarrel());
+            components.add(mindustry.components.ComponentPresets.precisionBarrel());*/
         }};
 
         mace = new UnitType("mace"){{
@@ -133,10 +133,10 @@ public class UnitTypes{
                 top = false;
                 shootSound = Sounds.shootFlame;
                 shootY = 2f;
-                reload = 22f;
+                reload = 11f;
                 recoil = 1f;
                 ejectEffect = Fx.none;
-                bullet = new BulletType(4.2f, 37f*2f){{
+                bullet = new BulletType(4.2f, 37){{
                     ammoMultiplier = 3f;
                     hitSize = 7f;
                     lifetime = 13f;
@@ -178,7 +178,7 @@ public class UnitTypes{
                 bullet = new ArtilleryBulletType(2f, 20, "shell"){{
                     hitEffect = Fx.blastExplosion;
                     knockback = 0.8f;
-                    lifetime = 120f - (35f - 8f) / 2f;
+                    lifetime = 53.25f;
                     maxRange = 240f;
                     width = height = 14f;
                     collides = true;
@@ -192,7 +192,7 @@ public class UnitTypes{
         }};
 
         scepter = new UnitType("scepter"){{
-            speed = 0.36f;
+            speed = 0.4f;
             hitSize = 22f;
             rotateSpeed = 2.1f;
             health = 9000;
@@ -231,16 +231,13 @@ public class UnitTypes{
                 y = 1f;
                 x = 16f;
                 shootY = 8f;
-                reload = 45f;
+                reload = 15f;
                 recoil = 5f;
                 shake = 2f;
                 ejectEffect = Fx.casing3;
                 shootSound = Sounds.shootScepter;
                 shootSoundVolume = 0.95f;
                 inaccuracy = 3f;
-
-                shoot.shots = 3;
-                shoot.shotDelay = 4f;
 
                 bullet = new BasicBulletType(8f, 70){{
                     width = 11f;
@@ -313,11 +310,14 @@ public class UnitTypes{
                 y = 1f;
                 x = 21.5f;
                 shootY = 11f;
-                reload = 9f;
+                reload = 24f;
                 recoil = 5f;
                 shake = 2f;
                 ejectEffect = Fx.casing4;
                 shootSound = Sounds.shootReign;
+
+                shoot.shots = 3;
+                shoot.shotDelay = 6f;
 
                 bullet = new BasicBulletType(13f, 80){{
                     pierce = true;
@@ -348,6 +348,20 @@ public class UnitTypes{
                         hitEffect = Fx.flakExplosion;
                         splashDamage = 15f;
                         splashDamageRadius = 10f;
+
+                        lightning = 2;
+                        lightningLength = 6;
+                        lightningColor = Pal.surge;
+                        lightningDamage = 20;
+                        bulletInterval = 4f;
+
+                        intervalBullet = new LightningBulletType(){{
+                            damage = 5f;
+                            lightningLength = 3;
+                            lightningLengthRand = 4;
+                            lightningColor = Pal.surge;
+                            hitEffect = Fx.hitLancerLow;
+                        }};
                     }};
                 }};
             }}
@@ -380,7 +394,6 @@ public class UnitTypes{
                 shootY = 2f;
                 reload = 30f;
                 x = 4.5f;
-                alternate = false;
                 ejectEffect = Fx.none;
                 recoil = 2f;
                 shootSound = Sounds.shootLaser;
@@ -420,7 +433,7 @@ public class UnitTypes{
                 y = 0.5f;
                 shootY = 2.5f;
 
-                reload = 36f;
+                reload = 18f;
                 inaccuracy = 35;
 
                 shoot.shots = 3;
@@ -432,21 +445,21 @@ public class UnitTypes{
 
                 bullet = new LightningBulletType(){{
                     lightningColor = hitColor = Pal.heal;
-                    damage = 15f;
+                    damage = 7.5f;
                     lightningLength = 8;
                     lightningLengthRand = 7;
                     shootEffect = Fx.shootHeal;
                     //Does not actually do anything; Just here to make stats work
-                    healPercent = 2f;
+                    healPercent = 1f;
 
                     lightningType = new BulletType(0.0001f, 0f){{
                         lifetime = Fx.lightning.lifetime;
                         hitEffect = Fx.hitLancer;
                         despawnEffect = Fx.none;
-                        status = StatusEffects.shocked;
+                        status = StatusEffects.electrified;
                         statusDuration = 10f;
                         hittable = false;
-                        healPercent = 1.6f;
+                        healPercent = 0.8f;
                         collidesTeam = true;
                     }};
                 }};
@@ -703,6 +716,8 @@ public class UnitTypes{
                     killShooter = true;
                     hittable = false;
                     collidesAir = true;
+                    status = StatusEffects.sapped;
+                    statusDuration = 60f * 5f;
                 }};
             }});
         }};
@@ -897,11 +912,11 @@ public class UnitTypes{
                 shadow = 8f;
                 recoil = 3f;
 
-                bullet = new ArtilleryBulletType(2f, 12){{
+                bullet = new ArtilleryBulletType(4f, 12){{
                     hitEffect = Fx.sapExplosion;
                     despawnSound = Sounds.explosionArtilleryShock;
                     knockback = 0.8f;
-                    lifetime = 70f;
+                    lifetime = 35f;
                     width = height = 19f;
                     collidesTiles = true;
                     ammoMultiplier = 4f;
@@ -922,7 +937,7 @@ public class UnitTypes{
 
         toxopid = new UnitType("toxopid"){{
             drag = 0.1f;
-            speed = 0.5f;
+            speed = 0.65f;
             hitSize = 26f;
             health = 22000;
             armor = 22f;
@@ -976,6 +991,7 @@ public class UnitTypes{
                     serrationFadeOffset = 0f;
                     serrations = 10;
                     serrationWidth = 6f;
+                    knockback = -2f;
                     fromColor = Pal.sapBullet;
                     toColor = Pal.sapBulletBack;
                     shootEffect = smokeEffect = Fx.sparkShoot;
@@ -998,11 +1014,11 @@ public class UnitTypes{
 
                 rotationLimit = 80f;
 
-                bullet = new ArtilleryBulletType(3f, 50){{
+                bullet = new ArtilleryBulletType(6f, 50){{
                     despawnSound = Sounds.explosionArtilleryShockBig;
                     hitEffect = Fx.sapExplosion;
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = height = 25f;
                     collidesTiles = collides = true;
                     ammoMultiplier = 4f;
@@ -1024,11 +1040,11 @@ public class UnitTypes{
                     fragLifeMin = 0.3f;
                     fragBullets = 9;
 
-                    fragBullet = new ArtilleryBulletType(2.3f, 30){{
+                    fragBullet = new ArtilleryBulletType(4.6f, 30){{
                         despawnSound = Sounds.explosionArtilleryShock;
                         hitEffect = Fx.sapExplosion;
                         knockback = 0.8f;
-                        lifetime = 90f;
+                        lifetime = 45f;
                         width = height = 20f;
                         collidesTiles = false;
                         splashDamageRadius = 70f;
@@ -1069,13 +1085,13 @@ public class UnitTypes{
             rotateSpeed = 5f;
             circleTargetRadius = 60f;
             wreckSoundVolume = 0.7f;
-            abilities.add(new WarpAbility());
+            //abilities.add(new WarpAbility());
 
             //部件系统：推进器 / 装甲 / 供弹机构 / 跃迁阵列（特殊修复）
-            components.add(mindustry.components.ComponentPresets.thruster());
+            /*components.add(mindustry.components.ComponentPresets.thruster());
             components.add(mindustry.components.ComponentPresets.lightFrame());
             components.add(mindustry.components.ComponentPresets.autoloader());
-            components.add(mindustry.components.ComponentPresets.abilityCore(0));
+            components.add(mindustry.components.ComponentPresets.abilityCore(0));*/
 
             moveSound = Sounds.loopThruster;
             moveSoundPitchMin = 0.3f;
@@ -1087,16 +1103,16 @@ public class UnitTypes{
                 x = 0f;
                 minShootVelocity = 2f;
                 shootCone = 10f;
-                reload = 80f;
+                reload = 40f;
                 shoot.shots = 3;
                 shoot.shotDelay = 3f;
                 ejectEffect = Fx.casing1;
                 mirror = false;
-                bullet = new BasicBulletType(2.5f, 9){{
+                bullet = new BasicBulletType(5f, 5){{
                     inaccuracy = 4f;
                     width = 7f;
                     height = 9f;
-                    lifetime = 32f;
+                    lifetime = 16f;
                     shootEffect = Fx.shootSmall;
                     smokeEffect = Fx.shootSmallSmoke;
                     ammoMultiplier = 2;
@@ -1117,7 +1133,7 @@ public class UnitTypes{
             faceTarget = false;
             autoDropBombs = true;
             armor = 3f;
-            itemCapacity = 0;
+            itemCapacity = 20;
             targetFlags = new BlockFlag[]{BlockFlag.factory, null};
             circleTarget = true;
             omniMovement = false;
@@ -1174,12 +1190,12 @@ public class UnitTypes{
                 x = 7f;
                 rotate = true;
                 shake = 1f;
-                shoot.shots = 2;
+                shoot.shots = 4;
                 inaccuracy = 5f;
                 velocityRnd = 0.2f;
                 shootSound = Sounds.shootMissileLong;
 
-                bullet = new MissileBulletType(3f, 14){{
+                bullet = new MissileBulletType(6f, 7){{
                     width = 8f;
                     height = 8f;
                     shrinkY = 0f;
@@ -1188,7 +1204,7 @@ public class UnitTypes{
                     scaleKeepVelocity = true;
                     splashDamageRadius = 25f;
                     splashDamage = 15f;
-                    lifetime = 50f;
+                    lifetime = 25f;
                     trailColor = Pal.unitBack;
                     backColor = Pal.unitBack;
                     frontColor = Pal.unitFront;
@@ -1201,7 +1217,7 @@ public class UnitTypes{
         }};
 
         antumbra = new UnitType("antumbra"){{
-            speed = 0.8f;
+            speed = 1f;
             accel = 0.04f;
             drag = 0.04f;
             rotateSpeed = 1.9f;
@@ -1216,7 +1232,7 @@ public class UnitTypes{
 
             loopSound = Sounds.loopHover;
 
-            BulletType missiles = new MissileBulletType(2.7f, 18){{
+            BulletType missiles = new MissileBulletType(5.4f, 18){{
                 width = 8f;
                 height = 8f;
                 shrinkY = 0f;
@@ -1224,7 +1240,7 @@ public class UnitTypes{
                 splashDamageRadius = 20f;
                 splashDamage = 37f;
                 ammoMultiplier = 4f;
-                lifetime = 50f;
+                lifetime = 25f;
                 hitEffect = Fx.blastExplosion;
                 despawnEffect = Fx.blastExplosion;
 
@@ -1259,17 +1275,17 @@ public class UnitTypes{
                 y = 2f;
                 x = 10f;
                 shootY = 10f;
-                reload = 12;
+                reload = 6;
                 shake = 1f;
                 rotateSpeed = 2f;
                 ejectEffect = Fx.casing1;
                 shootSound = Sounds.shootSpectre;
                 rotate = true;
                 shadow = 8f;
-                bullet = new BasicBulletType(7f, 55){{
+                bullet = new BasicBulletType(14f, 55){{
                     width = 12f;
                     height = 18f;
-                    lifetime = 25f;
+                    lifetime = 12.5f;
                     shootEffect = Fx.shootBig;
                 }};
             }}
@@ -1277,7 +1293,7 @@ public class UnitTypes{
         }};
 
         eclipse = new UnitType("eclipse"){{
-            speed = 0.54f;
+            speed = 0.7f;
             accel = 0.04f;
             drag = 0.04f;
             rotateSpeed = 1f;
@@ -1292,13 +1308,13 @@ public class UnitTypes{
 
             loopSound = Sounds.loopHover;
 
-            BulletType fragBullet = new FlakBulletType(4f, 15){{
+            BulletType fragBullet = new FlakBulletType(8f, 15){{
                 shootEffect = Fx.shootBig;
                 ammoMultiplier = 4f;
                 splashDamage = 65f;
                 splashDamageRadius = 25f;
                 collidesGround = true;
-                lifetime = 47f;
+                lifetime = 23.5f;
 
                 status = StatusEffects.blasted;
                 statusDuration = 60f;
@@ -1311,7 +1327,7 @@ public class UnitTypes{
                 x = 18f;
                 y = 5f;
                 rotateSpeed = 2f;
-                reload = 45f;
+                reload = 30f;
                 recoil = 4f;
                 shootSound = Sounds.shootEclipse;
                 shadow = 20f;
@@ -1332,7 +1348,7 @@ public class UnitTypes{
                 x = 11f;
                 y = 27f;
                 rotateSpeed = 2f;
-                reload = 9f;
+                reload = 6;
                 shootSound = Sounds.shootCyclone;
                 shadow = 7f;
                 rotate = true;
@@ -1343,7 +1359,7 @@ public class UnitTypes{
             new Weapon("large-artillery"){{
                 y = -13f;
                 x = 20f;
-                reload = 12f;
+                reload = 8;
                 ejectEffect = Fx.casing1;
                 rotateSpeed = 7f;
                 shake = 1f;
@@ -1414,11 +1430,11 @@ public class UnitTypes{
                 inaccuracy = 15f;
                 alternate = true;
 
-                bullet = new MissileBulletType(4f, 12){{
+                bullet = new MissileBulletType(8f, 12){{
                     homingPower = 0.08f;
                     weaveMag = 4;
                     weaveScale = 4;
-                    lifetime = 50f;
+                    lifetime = 25f;
                     scaleKeepVelocity = true;
                     shootEffect = Fx.shootHeal;
                     smokeEffect = Fx.hitLaser;
@@ -1464,8 +1480,8 @@ public class UnitTypes{
                 x = 8f;
                 y = -6f;
                 rotate = true;
-                bullet = new LaserBoltBulletType(5.2f, 10){{
-                    lifetime = 35f;
+                bullet = new LaserBoltBulletType(10.4f, 10){{
+                    lifetime = 17.5f;
                     healPercent = 5.5f;
                     collidesTeam = true;
                     backColor = Pal.heal;
@@ -1478,8 +1494,8 @@ public class UnitTypes{
                 x = 4f;
                 y = 5f;
                 rotate = true;
-                bullet = new LaserBoltBulletType(5.2f, 8){{
-                    lifetime = 35f;
+                bullet = new LaserBoltBulletType(10.4f, 8){{
+                    lifetime = 17.5f;
                     healPercent = 3f;
                     collidesTeam = true;
                     backColor = Pal.heal;
@@ -1618,10 +1634,10 @@ public class UnitTypes{
                 y = 1.5f;
                 rotate = true;
                 ejectEffect = Fx.casing1;
-                bullet = new BasicBulletType(2.5f, 9){{
+                bullet = new BasicBulletType(5f, 9){{
                     width = 7f;
                     height = 9f;
-                    lifetime = 60f;
+                    lifetime = 30f;
                     ammoMultiplier = 2;
                 }};
             }});
@@ -1634,7 +1650,7 @@ public class UnitTypes{
                 rotate = true;
                 ejectEffect = Fx.casing1;
                 shootSound = Sounds.shootMissileShort;
-                bullet = new MissileBulletType(2.7f, 12, "missile"){{
+                bullet = new MissileBulletType(5.4f, 12, "missile"){{
                     keepVelocity = true;
                     width = 8f;
                     height = 8f;
@@ -1643,7 +1659,7 @@ public class UnitTypes{
                     homingRange = 60f;
                     splashDamageRadius = 25f;
                     splashDamage = 10f;
-                    lifetime = 65f;
+                    lifetime = 32.5f;
                     trailColor = Color.gray;
                     backColor = Pal.bulletYellowBack;
                     frontColor = Pal.bulletYellow;
@@ -1683,8 +1699,8 @@ public class UnitTypes{
                 inaccuracy = 8f;
                 ejectEffect = Fx.casing1;
                 shootSound = Sounds.shootDuo;
-                bullet = new FlakBulletType(4.2f, 3){{
-                    lifetime = 52.5f;
+                bullet = new FlakBulletType(8.4f, 3){{
+                    lifetime = 26.25f;
                     ammoMultiplier = 4f;
                     shootEffect = Fx.shootSmall;
                     width = 6f;
@@ -1705,10 +1721,10 @@ public class UnitTypes{
                 shake = 1.5f;
                 ejectEffect = Fx.casing2;
                 shootSound = Sounds.shootArtillerySmall;
-                bullet = new ArtilleryBulletType(3f, 20, "shell"){{
+                bullet = new ArtilleryBulletType(6f, 20, "shell"){{
                     hitEffect = Fx.flakExplosion;
                     knockback = 0.8f;
-                    lifetime = 73.5f;
+                    lifetime = 36.75f;
                     width = height = 11f;
                     collidesTiles = false;
                     splashDamageRadius = 30f * 0.75f;
@@ -1754,11 +1770,11 @@ public class UnitTypes{
                 ejectEffect = Fx.casing3;
                 shootSound = Sounds.shootArtillery;
 
-                bullet = new ArtilleryBulletType(3.2f, 15){{
+                bullet = new ArtilleryBulletType(6.4f, 15){{
                     trailMult = 0.8f;
                     hitEffect = Fx.massiveExplosion;
                     knockback = 1.5f;
-                    lifetime = 84f;
+                    lifetime = 42f;
                     height = 15.5f;
                     width = 15f;
                     collidesTiles = false;
@@ -1794,7 +1810,7 @@ public class UnitTypes{
                 shootSound = Sounds.shootMissileShort;
 
                 ejectEffect = Fx.none;
-                bullet = new MissileBulletType(2.7f, 12){{
+                bullet = new MissileBulletType(5.4f, 12){{
                     width = 8f;
                     height = 8f;
                     shrinkY = 0f;
@@ -1803,7 +1819,7 @@ public class UnitTypes{
                     keepVelocity = false;
                     splashDamageRadius = 25f;
                     splashDamage = 10f;
-                    lifetime = 70f;
+                    lifetime = 35f;
                     trailColor = Color.gray;
                     backColor = Pal.bulletYellowBack;
                     frontColor = Pal.bulletYellow;
@@ -1861,7 +1877,7 @@ public class UnitTypes{
                     barrels = 3;
                 }};
 
-                bullet = new MissileBulletType(4.2f, 42){{
+                bullet = new MissileBulletType(8.4f, 42){{
                     homingPower = 0.12f;
                     width = 8f;
                     height = 8f;
@@ -1871,7 +1887,7 @@ public class UnitTypes{
                     keepVelocity = false;
                     splashDamageRadius = 35f;
                     splashDamage = 45f;
-                    lifetime = 62f;
+                    lifetime = 31f;
                     trailColor = Pal.bulletYellowBack;
                     backColor = Pal.bulletYellowBack;
                     frontColor = Pal.bulletYellow;
@@ -1900,11 +1916,11 @@ public class UnitTypes{
                 shoot.shotDelay = 4f;
 
                 inaccuracy = 1f;
-                bullet = new BasicBulletType(7f, 57){{
+                bullet = new BasicBulletType(14f, 57){{
                     width = 13f;
                     height = 19f;
                     shootEffect = Fx.shootBig;
-                    lifetime = 35f;
+                    lifetime = 17.5f;
                 }};
             }});
         }};
@@ -2001,8 +2017,8 @@ public class UnitTypes{
                 rotateSpeed = 5f;
                 mirror = true;
                 rotate = true;
-                bullet = new LaserBoltBulletType(5.2f, 12){{
-                    lifetime = 30f;
+                bullet = new LaserBoltBulletType(10.4f, 12){{
+                    lifetime = 15f;
                     healPercent = 5.5f;
                     collidesTeam = true;
                     backColor = Pal.heal;
@@ -2019,8 +2035,8 @@ public class UnitTypes{
                 rotateSpeed = 180f;
                 shootSoundVolume = 0.9f;
 
-                shoot.shots = 3;
-                shoot.shotDelay = 7f;
+                shoot.shots = 4;
+                shoot.shotDelay = 5f;
 
                 bullet = new BasicBulletType(){{
                     sprite = "mine-bullet";
@@ -2044,7 +2060,7 @@ public class UnitTypes{
 
                     collidesAir = false;
 
-                    lifetime = 87f;
+                    lifetime = 43.5f;
 
                     hitEffect = new MultiEffect(Fx.blastExplosion, Fx.greenCloud);
                     keepVelocity = false;
@@ -2054,15 +2070,15 @@ public class UnitTypes{
                     inaccuracy = 2f;
                     weaveMag = 5f;
                     weaveScale = 4f;
-                    speed = 0.7f;
+                    speed = 1.4f;
                     drag = -0.017f;
-                    homingPower = 0.05f;
+                    homingPower = 0.1f;
                     collideFloor = true;
                     trailColor = Pal.heal;
                     trailWidth = 3f;
                     trailLength = 8;
 
-                    splashDamage = 40f;
+                    splashDamage = 30f;
                     splashDamageRadius = 32f;
                 }};
             }});
@@ -2197,7 +2213,7 @@ public class UnitTypes{
                 shootSound = Sounds.shootMissilePlasma;
 
                 ejectEffect = Fx.none;
-                bullet = new FlakBulletType(2.5f, 25){{
+                bullet = new FlakBulletType(5f, 25){{
                     sprite = "missile-large";
                     //for targeting
                     collidesGround = collidesAir = true;
@@ -2215,7 +2231,7 @@ public class UnitTypes{
                     splashDamageRadius = 30f;
                     splashDamage = 25f;
 
-                    lifetime = 80f;
+                    lifetime = 40f;
                     backColor = Pal.heal;
                     frontColor = Color.white;
 
@@ -2245,11 +2261,11 @@ public class UnitTypes{
                     fragBullets = 7;
                     fragVelocityMin = 0.3f;
 
-                    fragBullet = new MissileBulletType(3.9f, 11){{
+                    fragBullet = new MissileBulletType(7.8f, 11){{
                         homingPower = 0.2f;
                         weaveMag = 4;
                         weaveScale = 4;
-                        lifetime = 60f;
+                        lifetime = 30f;
                         keepVelocity = false;
                         shootEffect = Fx.shootHeal;
                         smokeEffect = Fx.hitLaser;
@@ -2395,17 +2411,17 @@ public class UnitTypes{
                     clipSize = 250f;
                     shootEffect = Fx.hitEmpSpark;
                     smokeEffect = Fx.shootBigSmoke2;
-                    lifetime = 60f;
+                    lifetime = 30f;
                     sprite = "circle-bullet";
                     backColor = Pal.heal;
                     frontColor = Color.white;
                     width = height = 12f;
                     shrinkY = 0f;
-                    speed = 5f;
+                    speed = 10f;
                     trailLength = 20;
                     trailWidth = 6f;
                     trailColor = Pal.heal;
-                    trailInterval = 3f;
+                    trailInterval = 1.5f;
                     splashDamage = 110f;
                     splashDamageRadius = rad;
                     hitShake = 4f;
@@ -2541,7 +2557,7 @@ public class UnitTypes{
                 top = false;
                 shootSound = Sounds.shootAlpha;
 
-                bullet = new LaserBoltBulletType(2.5f, 11){{
+                bullet = new LaserBoltBulletType(5f, 11){{
                     scaleKeepVelocity = true;
                     width = 1.5f;
                     height = 4.5f;
@@ -2555,7 +2571,7 @@ public class UnitTypes{
                     frontColor = Color.white;
                     lightColor = Pal.yellowBoltFront;
 
-                    lifetime = 60f;
+                    lifetime = 30f;
                     buildingDamageMultiplier = 0f;
                     homingPower = 0.02f;
                 }};
@@ -2592,7 +2608,7 @@ public class UnitTypes{
                 shoot.shotDelay = 4f;
                 shootSound = Sounds.shootAlpha;
 
-                bullet = new LaserBoltBulletType(3f, 11){{
+                bullet = new LaserBoltBulletType(6f, 11){{
                     scaleKeepVelocity = true;
                     width = 1.5f;
                     height = 4.5f;
@@ -2606,7 +2622,7 @@ public class UnitTypes{
                     frontColor = Color.white;
                     lightColor = Pal.yellowBoltFront;
 
-                    lifetime = 60f;
+                    lifetime = 30f;
                     buildingDamageMultiplier = 0f;
                     homingPower = 0.03f;
                 }};
@@ -2647,7 +2663,7 @@ public class UnitTypes{
                 inaccuracy = 3f;
                 shootSound = Sounds.shootAlpha;
 
-                bullet = new LaserBoltBulletType(3.5f, 11){{
+                bullet = new LaserBoltBulletType(7f, 11){{
                     scaleKeepVelocity = true;
                     width = 1.5f;
                     height = 5f;
@@ -2661,7 +2677,7 @@ public class UnitTypes{
                     frontColor = Color.white;
                     lightColor = Pal.yellowBoltFront;
 
-                    lifetime = 70f;
+                    lifetime = 35f;
                     buildingDamageMultiplier = 0f;
                     homingPower = 0.04f;
                 }};

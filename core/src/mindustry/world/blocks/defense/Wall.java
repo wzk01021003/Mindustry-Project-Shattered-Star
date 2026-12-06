@@ -47,6 +47,8 @@ public class Wall extends Block{
 
         //it's a wall of course it's supported everywhere
         envEnabled = Env.any;
+
+        flags = flags.with(BlockFlag.wall);
     }
 
     @Override
