@@ -1246,6 +1246,9 @@ public class UnitTypes{
 
                 status = StatusEffects.blasted;
                 statusDuration = 60f;
+                weaveScale = 6f;
+                weaveMag = 1f;
+                homingRange = 60f;
             }};
 
             weapons.add(
@@ -1260,7 +1263,7 @@ public class UnitTypes{
                 rotate = true;
                 shadow = 6f;
             }},
-            new Weapon("missiles-mount"){{
+            new Weapon("zenith-missiles"){{
                 y = -8f;
                 x = 17f;
                 reload = 35;
@@ -1270,6 +1273,7 @@ public class UnitTypes{
                 shootSound = Sounds.shootMissile;
                 rotate = true;
                 shadow = 6f;
+                shoot.shots = 4;
             }},
             new Weapon("large-bullet-mount"){{
                 y = 2f;
@@ -1583,6 +1587,8 @@ public class UnitTypes{
         oct = new UnitType("oct"){{
             aiController = DefenderAI::new;
 
+            mineTier = 5;
+            mineSpeed = 8f;
             armor = 20f;
             health = 24000;
             speed = 0.8f;
