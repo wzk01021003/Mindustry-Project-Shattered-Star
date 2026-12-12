@@ -387,12 +387,22 @@ public class BlockIndexer{
 
     /** Get all enemy blocks with a flag. */
     public Seq<Building> getEnemy(Team team, BlockFlag type){
+        return getEnemy(team, type, false);
+    }
+
+    /**
+     * Get all enemy blocks with a flag.
+     * @param includeDerelict if true, derelict (unowned) buildings are included even when core capture is off.
+     * Campaign attack sectors store their defensive walls under the derelict team, so wall lookups need this.
+     */
+    public Seq<Building> getEnemy(Team team, BlockFlag type, boolean includeDerelict){
         breturnArray.clear();
+        boolean withDerelict = includeDerelict || state.rules.coreCapture;
         Seq<TeamData> data = state.teams.present;
         //when team data is not initialized, scan through every team. this is terrible
         if(data.isEmpty()){
             for(Team enemy : Team.all){
-                if(enemy == team || (enemy == Team.derelict && !state.rules.coreCapture)) continue;
+                if(enemy == team || (enemy == Team.derelict && !withDerelict)) continue;
                 var set = getFlagged(enemy)[type.ordinal()];
                 if(set != null){
                     breturnArray.addAll(set);
@@ -401,7 +411,7 @@ public class BlockIndexer{
         }else{
             for(int i = 0; i < data.size; i++){
                 Team enemy = data.items[i].team;
-                if(enemy == team || (enemy == Team.derelict && !state.rules.coreCapture)) continue;
+                if(enemy == team || (enemy == Team.derelict && !withDerelict)) continue;
                 var set = getFlagged(enemy)[type.ordinal()];
                 if(set != null){
                     breturnArray.addAll(set);
