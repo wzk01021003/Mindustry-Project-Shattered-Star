@@ -1352,7 +1352,7 @@ public class UnitTypes{
                 x = 11f;
                 y = 27f;
                 rotateSpeed = 2f;
-                reload = 6;
+                reload = 3;
                 shootSound = Sounds.shootCyclone;
                 shadow = 7f;
                 rotate = true;
@@ -1363,7 +1363,7 @@ public class UnitTypes{
             new Weapon("large-artillery"){{
                 y = -13f;
                 x = 20f;
-                reload = 8;
+                reload = 4;
                 ejectEffect = Fx.casing1;
                 rotateSpeed = 7f;
                 shake = 1f;
