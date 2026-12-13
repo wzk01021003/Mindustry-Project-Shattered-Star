@@ -325,7 +325,13 @@ public class UnitTypes{
                     width = 14f;
                     height = 33f;
                     lifetime = 15f;
-                    shootEffect = Fx.shootBig;
+                    //bigger, brighter muzzle flash for the AP slug
+                    shootEffect = new MultiEffect(Fx.shootBigColor, new Effect(10, e -> {
+                        color(e.color, Color.gray, e.fin());
+                        float w = 2f + 14f * e.fout();
+                        Drawf.tri(e.x, e.y, w, 55f * e.fout(), e.rotation);
+                        Drawf.tri(e.x, e.y, w, 6f * e.fout(), e.rotation + 180f);
+                    }));
                     fragVelocityMin = 0.4f;
 
                     hitEffect = Fx.blastExplosion;
@@ -1003,65 +1009,65 @@ public class UnitTypes{
                 x = 0f;
                 shootY = 22f;
                 mirror = false;
-                reload = 210;
-                shake = 10f;
-                recoil = 10f;
-                rotateSpeed = 1f;
-                ejectEffect = Fx.casing3;
-                shootSound = Sounds.shootArtillerySapBig;
+                reload = 90;
+                shake = 8f;
+                recoil = 8f;
+                rotateSpeed = 1.4f;
+                shootSound = Sounds.shootLancer;
+                chargeSound = Sounds.chargeLancer;
                 rotate = true;
                 shadow = 30f;
 
+                //lancer-style charge before firing; drawn dynamically so it tracks the barrel
+                shoot.firstShotDelay = 40f;
+                dynamicChargeEffects = new Effect[]{Fx.lancerLaserCharge, Fx.lancerLaserChargeBegin};
+
                 rotationLimit = 80f;
 
-                bullet = new ArtilleryBulletType(6f, 50){{
-                    despawnSound = Sounds.explosionArtilleryShockBig;
-                    hitEffect = Fx.sapExplosion;
-                    knockback = 0.8f;
-                    lifetime = 40f;
-                    width = height = 25f;
-                    collidesTiles = collides = true;
-                    ammoMultiplier = 4f;
-                    splashDamageRadius = 80f;
-                    splashDamage = 75f;
-                    backColor = Pal.sapBulletBack;
-                    frontColor = lightningColor = Pal.sapBullet;
-                    lightning = 5;
-                    lightningLength = 20;
-                    smokeEffect = Fx.shootBigSmoke2;
-                    hitShake = 10f;
-                    lightRadius = 40f;
-                    lightColor = Pal.sap;
-                    lightOpacity = 0.6f;
-
-                    status = StatusEffects.sapped;
-                    statusDuration = 60f * 10;
-
-                    fragLifeMin = 0.3f;
-                    fragBullets = 9;
-
-                    fragBullet = new ArtilleryBulletType(4.6f, 30){{
-                        despawnSound = Sounds.explosionArtilleryShock;
-                        hitEffect = Fx.sapExplosion;
-                        knockback = 0.8f;
-                        lifetime = 45f;
-                        width = height = 20f;
-                        collidesTiles = false;
-                        splashDamageRadius = 70f;
-                        splashDamage = 40f;
-                        backColor = Pal.sapBulletBack;
-                        frontColor = lightningColor = Pal.sapBullet;
-                        lightning = 2;
-                        lightningLength = 5;
-                        smokeEffect = Fx.shootBigSmoke2;
-                        hitShake = 5f;
-                        lightRadius = 30f;
-                        lightColor = Pal.sap;
-                        lightOpacity = 0.5f;
-
+                bullet = new MultiBulletType(
+                    //brief high-damage sap laser, straight along the bore
+                    new LaserBulletType(1400){{
+                        length = 220f;
+                        width = 20f;
+                        lifetime = 14f;
+                        //lancer-style blue beam palette
+                        colors = new Color[]{Pal.lancerLaser.cpy().a(0.4f), Pal.lancerLaser, Color.white};
+                        lightRadius = 40f;
+                        lightColor = Pal.lancerLaser;
+                        lightOpacity = 0.6f;
+                        hitEffect = Fx.hitLancer;
                         status = StatusEffects.sapped;
-                        statusDuration = 60f * 10;
-                    }};
+                        statusDuration = 60f * 8;
+                    }},
+                    //straight lightning bolt fired from the same muzzle, carries paralysis
+                    new LightningBulletType(){{
+                        damage = 70f;
+                        lightningLength = 30;
+                        lightningSpread = 0f;   //no wander -> beam axis stays straight
+                        lightningSeek = false;  //don't jump to nearby enemies -> straight line
+                        lightningWiggle = 18f;  //perpendicular zig-zag, endpoint stays on axis (raise for more distortion)
+                        lightningCount = 3;      //number of bolts per shot (1 = single)
+                        lightningCountSpread = 0f; //degrees between adjacent bolts
+                        lightningColor = Pal.lancerLaser;
+                        hitEffect = Fx.hitLancer;
+                        //damage bolt must be a plain BulletType, otherwise it recursively spawns more lightning
+                        lightningType = new BulletType(0.0001f, 0f){{
+                            lifetime = Fx.lightning.lifetime;
+                            hitEffect = Fx.hitLancer;
+                            despawnEffect = Fx.none;
+                            status = StatusEffects.electrified;
+                            statusDuration = 60f * 5;
+                            hittable = false;
+                        }};
+                    }}
+                ){{
+                    //lancer-style muzzle flash, smoke and charge-up effect
+                    shootEffect = Fx.lancerLaserShoot;
+                    smokeEffect = Fx.none;
+                    hitColor = Pal.lancerLaser;
+                    //charge visuals are drawn dynamically per-frame on the weapon (tracks barrel aim, no lingering).
+                    //set to none so the one-shot, fixed-angle chargeEffect doesn't also play on first shot.
+                    chargeEffect = Fx.none;
                 }};
             }});
         }};

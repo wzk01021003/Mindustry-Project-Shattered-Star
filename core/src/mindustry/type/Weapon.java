@@ -157,6 +157,8 @@ public class Weapon implements Cloneable{
     public Sound initialShootSound = Sounds.none;
     /** sound used for weapons that have a delay */
     public Sound chargeSound = Sounds.none;
+    /** Charge-up effects drawn every frame at the live muzzle while charging. Follows barrel angle/position and stops instantly when charging ends; use instead of chargeEffect for charge visuals that must track the barrel. */
+    public @Nullable Effect[] dynamicChargeEffects = null;
     /** displayed region (autoloaded) */
     public TextureRegion region;
     /** heat region, must be same size as region (optional) */
@@ -301,6 +303,20 @@ public class Weapon implements Cloneable{
         }
 
         Draw.xscl = 1f;
+
+        //dynamic charge effects: rendered every frame at the live muzzle so they track barrel aim
+        //and vanish the instant charging stops, unlike the one-shot chargeEffect.
+        if(dynamicChargeEffects != null && mount.charge > 0f){
+            float
+            cmx = unit.x + Angles.trnsx(rotation, x, y),
+            cmy = unit.y + Angles.trnsy(rotation, x, y),
+            cx = cmx + Angles.trnsx(weaponRotation, shootX, shootY),
+            cy = cmy + Angles.trnsy(weaponRotation, shootX, shootY);
+
+            for(Effect fx : dynamicChargeEffects){
+                fx.render(0, Color.white, mount.charge * fx.lifetime, fx.lifetime, weaponRotation, cx, cy, null);
+            }
+        }
 
         Draw.z(z);
     }
