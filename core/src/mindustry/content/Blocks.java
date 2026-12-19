@@ -3285,21 +3285,21 @@ public class Blocks{
         duo = new ItemTurret("duo"){{
             requirements(Category.turret, with(Items.copper, 35));
             ammo(
-                Items.copper,  new BasicBulletType(2.5f, 9){{
+                Items.copper,  new BasicBulletType(5f, 9){{
                     width = 7f;
                     height = 9f;
-                    lifetime = 60f;
+                    lifetime = 30f;
                     ammoMultiplier = 2;
 
                     hitEffect = despawnEffect = Fx.hitBulletColor;
                     hitColor = backColor = trailColor = Pal.copperAmmoBack;
                     frontColor = Pal.copperAmmoFront;
                 }},
-                Items.graphite, new BasicBulletType(3.5f, 18){{
-                    width = 9f;
-                    height = 12f;
+                Items.graphite, new BasicBulletType(14f, 18){{
+                    width = 5f;
+                    height = 24f;
                     ammoMultiplier = 4;
-                    lifetime = 60f;
+                    lifetime = 15f;
                     reloadMultiplier = 0.8f;
                     rangeChange = 16f;
 
@@ -3307,13 +3307,13 @@ public class Blocks{
                     hitColor = backColor = trailColor = Pal.graphiteAmmoBack;
                     frontColor = Pal.graphiteAmmoFront;
                 }},
-                Items.silicon, new BasicBulletType(3f, 12){{
+                Items.silicon, new BasicBulletType(6f, 12){{
                     width = 7f;
                     height = 9f;
                     homingPower = 0.2f;
                     reloadMultiplier = 1.5f;
                     ammoMultiplier = 5;
-                    lifetime = 60f;
+                    lifetime = 30f;
 
                     trailLength = 5;
                     trailWidth = 1.5f;
@@ -3360,8 +3360,8 @@ public class Blocks{
         scatter = new ItemTurret("scatter"){{
             requirements(Category.turret, with(Items.copper, 85, Items.lead, 45));
             ammo(
-                Items.scrap, new FlakBulletType(4f, 3){{
-                    lifetime = 60f;
+                Items.scrap, new FlakBulletType(8f, 3){{
+                    lifetime = 30f;
                     ammoMultiplier = 5f;
                     shootEffect = Fx.shootSmall;
                     reloadMultiplier = 0.5f;
@@ -3375,8 +3375,8 @@ public class Blocks{
                     backColor = hitColor = Pal.scrapAmmoBack;
                     despawnEffect = Fx.hitBulletColor;
                 }},
-                Items.lead, new FlakBulletType(4.2f, 3){{
-                    lifetime = 60f;
+                Items.lead, new FlakBulletType(8.4f, 3){{
+                    lifetime = 30f;
                     ammoMultiplier = 4f;
                     shootEffect = Fx.shootSmall;
                     width = 6f;
@@ -3385,12 +3385,12 @@ public class Blocks{
                     splashDamage = 27f * 1.5f;
                     splashDamageRadius = 15f;
                 }},
-                Items.metaglass, new FlakBulletType(4f, 3){{
+                Items.metaglass, new FlakBulletType(8f, 3){{
                     backColor = trailColor = Pal.glassAmmoBack;
                     hitColor = frontColor = Pal.glassAmmoFront;
                     despawnEffect = Fx.hitBulletColor;
 
-                    lifetime = 60f;
+                    lifetime = 30f;
                     ammoMultiplier = 5f;
                     shootEffect = Fx.shootSmall;
                     reloadMultiplier = 0.8f;
@@ -3490,9 +3490,9 @@ public class Blocks{
         hail = new ItemTurret("hail"){{
             requirements(Category.turret, with(Items.copper, 40, Items.graphite, 17));
             ammo(
-                Items.graphite, new ArtilleryBulletType(3f, 20){{
+                Items.graphite, new ArtilleryBulletType(6f, 20){{
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = height = 11f;
                     collidesTiles = false;
                     splashDamageRadius = 25f * 0.75f;
@@ -3502,9 +3502,9 @@ public class Blocks{
                     frontColor = Pal.graphiteAmmoFront;
                     despawnEffect = Fx.hitBulletColor;
                 }},
-                Items.silicon, new ArtilleryBulletType(3f, 20){{
+                Items.silicon, new ArtilleryBulletType(6f, 20){{
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = height = 11f;
                     collidesTiles = false;
                     splashDamageRadius = 25f * 0.75f;
@@ -3521,10 +3521,10 @@ public class Blocks{
                     frontColor = Pal.siliconAmmoFront;
                     despawnEffect = Fx.hitBulletColor;
                 }},
-                Items.pyratite, new ArtilleryBulletType(3f, 25){{
+                Items.pyratite, new ArtilleryBulletType(6f, 25){{
                     hitEffect = Fx.blastExplosion;
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = height = 13f;
                     collidesTiles = false;
                     splashDamageRadius = 25f * 0.75f;
@@ -3686,10 +3686,11 @@ public class Blocks{
         swarmer = new ItemTurret("swarmer"){{
             requirements(Category.turret, with(Items.graphite, 35, Items.titanium, 35, Items.plastanium, 45, Items.silicon, 30));
             ammo(
-                Items.blastCompound, new MissileBulletType(3.7f, 10){{
+                Items.blastCompound, new MissileBulletType(7.4f, 10){{
                     width = 8f;
                     height = 8f;
                     shrinkY = 0f;
+                    lifetime = 25.5f;
                     splashDamageRadius = 30f;
                     splashDamage = 30f * 1.5f;
                     ammoMultiplier = 5f;
@@ -3700,13 +3701,17 @@ public class Blocks{
 
                     hitColor = backColor = trailColor = Pal.blastAmmoBack;
                     frontColor = Pal.blastAmmoFront;
+
+                    weaveScale = 6f;
+                    weaveMag = 1f;
                 }},
-                Items.pyratite, new MissileBulletType(3.7f, 12){{
+                Items.pyratite, new MissileBulletType(7.4f, 12){{
                     frontColor = Pal.lightishOrange;
                     backColor = Pal.lightOrange;
                     width = 7f;
                     height = 8f;
                     shrinkY = 0f;
+                    lifetime = 25.5f;
                     homingPower = 0.08f;
                     splashDamageRadius = 20f;
                     splashDamage = 30f * 1.5f;
@@ -3714,11 +3719,15 @@ public class Blocks{
                     ammoMultiplier = 5f;
                     hitEffect = Fx.blastExplosion;
                     status = StatusEffects.burning;
+
+                    weaveScale = 6f;
+                    weaveMag = 1f;
                 }},
                 Items.surgeAlloy, new MissileBulletType(3.7f, 18){{
                     width = 8f;
                     height = 8f;
                     shrinkY = 0f;
+                    lifetime = 25.5f;
                     splashDamageRadius = 25f;
                     splashDamage = 25f * 1.4f;
                     hitEffect = Fx.blastExplosion;
@@ -3730,6 +3739,9 @@ public class Blocks{
 
                     hitColor = backColor = trailColor = Pal.surgeAmmoBack;
                     frontColor = Pal.surgeAmmoFront;
+
+                    weaveScale = 6f;
+                    weaveMag = 1f;
                 }}
             );
 
@@ -3762,10 +3774,10 @@ public class Blocks{
         salvo = new ItemTurret("salvo"){{
             requirements(Category.turret, with(Items.copper, 100, Items.graphite, 80, Items.titanium, 50));
             ammo(
-                Items.copper,  new BasicBulletType(2.5f, 15){{
+                Items.copper,  new BasicBulletType(5f, 15){{
                     width = 7f;
                     height = 9f;
-                    lifetime = 60f;
+                    lifetime = 30f;
                     ammoMultiplier = 5;
                     armorMultiplier = 1.5f;
 
@@ -3773,11 +3785,11 @@ public class Blocks{
                     hitColor = backColor = trailColor = Pal.copperAmmoBack;
                     frontColor = Pal.copperAmmoFront;
                 }},
-                Items.graphite, new BasicBulletType(3.5f, 31){{
-                    width = 9f;
-                    height = 12f;
+                Items.graphite, new BasicBulletType(14f, 31){{
+                    width = 5f;
+                    height = 24f;
                     ammoMultiplier = 4;
-                    lifetime = 60f;
+                    lifetime = 15f;
                     reloadMultiplier = 0.8f;
 
                     rangeChange = 4f * 8f;
@@ -3786,7 +3798,7 @@ public class Blocks{
                     hitColor = backColor = trailColor = Pal.graphiteAmmoBack;
                     frontColor = Pal.graphiteAmmoFront;
                 }},
-                Items.pyratite, new BasicBulletType(3.2f, 25){{
+                Items.pyratite, new BasicBulletType(6.4f, 25){{
                     width = 10f;
                     height = 12f;
                     frontColor = hitColor = Pal.lightishOrange;
@@ -3800,15 +3812,15 @@ public class Blocks{
                     splashDamageRadius = 22f;
 
                     makeFire = true;
-                    lifetime = 60f;
+                    lifetime = 30f;
                 }},
-                Items.silicon, new BasicBulletType(3f, 23, "bullet"){{
+                Items.silicon, new BasicBulletType(6f, 23, "bullet"){{
                     width = 8f;
                     height = 10f;
                     homingPower = 0.2f;
                     reloadMultiplier = 1.5f;
                     ammoMultiplier = 5;
-                    lifetime = 60f;
+                    lifetime = 30f;
 
                     trailLength = 5;
                     trailWidth = 1.5f;
@@ -3816,13 +3828,13 @@ public class Blocks{
                     hitColor = backColor = trailColor = Pal.siliconAmmoBack;
                     frontColor = Pal.siliconAmmoFront;
                 }},
-                Items.thorium, new BasicBulletType(4f, 28, "bullet"){{
-                    width = 8f;
-                    height = 13f;
+                Items.thorium, new BasicBulletType(16f, 28, "bullet"){{
+                    width = 3f;
+                    height = 26f;
                     shootEffect = Fx.shootBig;
                     smokeEffect = Fx.shootBigSmoke;
                     ammoMultiplier = 4;
-                    lifetime = 60f;
+                    lifetime = 15f;
                     armorMultiplier = 0.8f;
 
                     hitEffect = despawnEffect = Fx.hitBulletColor;
@@ -3986,10 +3998,10 @@ public class Blocks{
         ripple = new ItemTurret("ripple"){{
             requirements(Category.turret, with(Items.copper, 150, Items.graphite, 135, Items.titanium, 60));
             ammo(
-                Items.graphite, new ArtilleryBulletType(3f, 40){{
+                Items.graphite, new ArtilleryBulletType(6f, 40){{
                     hitEffect = new MultiEffect(Fx.flakExplosion, Fx.shockwaveSmaller);
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = 12f;
                     height = 14f;
                     collidesTiles = false;
@@ -4002,10 +4014,10 @@ public class Blocks{
                     lifeScaleRandMax = 1.08f;
                     lifeScaleRandMin = 0.95f;
                 }},
-                Items.silicon, new ArtilleryBulletType(3f, 40){{
+                Items.silicon, new ArtilleryBulletType(6f, 40){{
                     hitEffect = new MultiEffect(Fx.flakExplosion, Fx.shockwaveSmaller);
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = 12f;
                     height = 14f;
                     collidesTiles = false;
@@ -4027,10 +4039,10 @@ public class Blocks{
 
                     unitSort = UnitSorts.closest;
                 }},
-                Items.pyratite, new ArtilleryBulletType(3f, 48){{
+                Items.pyratite, new ArtilleryBulletType(6f, 48){{
                     hitEffect = new MultiEffect(Fx.blastExplosion, Fx.shockwave);
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = 13f;
                     height = 15f;
                     collidesTiles = false;
@@ -4047,10 +4059,10 @@ public class Blocks{
                     lifeScaleRandMax = 1.08f;
                     lifeScaleRandMin = 0.95f;
                 }},
-                Items.blastCompound, new ArtilleryBulletType(2f, 40, "shell"){{
+                Items.blastCompound, new ArtilleryBulletType(4f, 40, "shell"){{
                     hitEffect = new MultiEffect(Fx.blastExplosion, Fx.shockwave);
                     knockback = 0.8f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = 14f;
                     height = 16f;
                     collidesTiles = false;
@@ -4066,10 +4078,10 @@ public class Blocks{
                     backColor = hitColor = trailColor = Pal.blastAmmoBack;
                     frontColor = Pal.blastAmmoFront;
                 }},
-                Items.plastanium, new ArtilleryBulletType(3.4f, 40, "shell"){{
+                Items.plastanium, new ArtilleryBulletType(6.8f, 40, "shell"){{
                     hitEffect = new MultiEffect(Fx.plasticExplosion, Fx.shockwave);
                     knockback = 1f;
-                    lifetime = 80f;
+                    lifetime = 40f;
                     width = 13f;
                     height = 15f;
                     collidesTiles = false;
@@ -4119,20 +4131,21 @@ public class Blocks{
         cyclone = new ItemTurret("cyclone"){{
             requirements(Category.turret, with(Items.copper, 200, Items.titanium, 125, Items.plastanium, 80));
             ammo(
-                Items.metaglass, new FlakBulletType(4f, 6){{
+                Items.metaglass, new FlakBulletType(8f, 6){{
                     ammoMultiplier = 2f;
                     shootEffect = Fx.shootSmall;
                     reloadMultiplier = 0.8f;
                     width = 6f;
                     height = 11f;
+                    lifetime = 20f;
                     hitEffect = Fx.flakExplosion;
                     splashDamage = 45f;
                     splashDamageRadius = 25f;
-                    fragBullet = new BasicBulletType(3f, 12, "bullet"){{
+                    fragBullet = new BasicBulletType(6f, 12, "bullet"){{
                         width = 5f;
                         height = 12f;
                         shrinkY = 1f;
-                        lifetime = 20f;
+                        lifetime = 10f;
                         backColor = Pal.gray;
                         frontColor = Color.white;
                         despawnEffect = Fx.none;
@@ -4145,7 +4158,8 @@ public class Blocks{
                     frontColor = Pal.glassAmmoFront;
                     despawnEffect = Fx.hitBulletColor;
                 }},
-                Items.blastCompound, new FlakBulletType(4f, 8){{
+                Items.blastCompound, new FlakBulletType(8f, 8){{
+                    lifetime = 20f;
                     shootEffect = Fx.shootBig;
                     ammoMultiplier = 5f;
                     splashDamage = 45f;
@@ -4158,15 +4172,16 @@ public class Blocks{
                     frontColor = Pal.blastAmmoFront;
                     despawnEffect = Fx.hitBulletColor;
                 }},
-                Items.plastanium, new FlakBulletType(4f, 8){{
+                Items.plastanium, new FlakBulletType(8f, 8){{
+                    lifetime = 20f;
                     ammoMultiplier = 4f;
                     splashDamageRadius = 40f;
                     splashDamage = 37.5f;
-                    fragBullet = new BasicBulletType(2.5f, 12, "bullet"){{
+                    fragBullet = new BasicBulletType(5f, 12, "bullet"){{
                         width = 10f;
                         height = 12f;
                         shrinkY = 1f;
-                        lifetime = 15f;
+                        lifetime = 7.5f;
                         backColor = Pal.plastaniumBack;
                         frontColor = Pal.plastaniumFront;
                         despawnEffect = Fx.none;
@@ -4180,7 +4195,8 @@ public class Blocks{
                     explodeRange = 20f;
                     despawnEffect = Fx.hitBulletColor;
                 }},
-                Items.surgeAlloy, new FlakBulletType(4.5f, 13){{
+                Items.surgeAlloy, new FlakBulletType(9f, 13){{
+                    lifetime = 20f;
                     ammoMultiplier = 5f;
                     splashDamage = 50f * 1.5f;
                     splashDamageRadius = 38f;
@@ -4282,7 +4298,7 @@ public class Blocks{
         spectre = new ItemTurret("spectre"){{
             requirements(Category.turret, with(Items.copper, 900, Items.graphite, 300, Items.surgeAlloy, 250, Items.plastanium, 175, Items.thorium, 250));
             ammo(
-                Items.graphite, new BasicBulletType(7.5f, 50){{
+                Items.graphite, new BasicBulletType(15f, 50){{
                     hitSize = 4.8f;
                     width = 15f;
                     height = 21f;
@@ -4290,24 +4306,26 @@ public class Blocks{
                     ammoMultiplier = 4;
                     reloadMultiplier = 1.7f;
                     knockback = 0.3f;
+                    lifetime = 20f;
 
                     hitEffect = despawnEffect = Fx.hitBulletColor;
                     hitColor = backColor = trailColor = Pal.graphiteAmmoBack;
                     frontColor = Pal.graphiteAmmoFront;
                 }},
-                Items.thorium, new BasicBulletType(8f, 80){{
+                Items.thorium, new BasicBulletType(16f, 80){{
                     hitSize = 5;
-                    width = 16f;
-                    height = 23f;
+                    width = 8f;
+                    height = 46f;
                     shootEffect = Fx.shootBig;
                     pierceCap = 2;
                     pierceBuilding = true;
                     knockback = 0.7f;
+                    lifetime = 20f;
 
                     backColor = hitColor = trailColor = Pal.thoriumAmmoBack;
                     frontColor = Pal.thoriumAmmoFront;
                 }},
-                Items.pyratite, new BasicBulletType(7f, 70){{
+                Items.pyratite, new BasicBulletType(14f, 70){{
                     hitSize = 5;
                     width = 16f;
                     height = 21f;
@@ -4320,6 +4338,7 @@ public class Blocks{
                     pierceCap = 2;
                     pierceBuilding = true;
                     knockback = 0.6f;
+                    lifetime = 20f;
                     ammoMultiplier = 3;
                     splashDamage = 20f;
                     splashDamageRadius = 25f;
@@ -4676,11 +4695,11 @@ public class Blocks{
             requirements(Category.turret, with(Items.tungsten, 250, Items.silicon, 300, Items.thorium, 400));
 
             ammo(
-            Items.thorium, new ArtilleryBulletType(2.5f, 350, "shell"){{
+            Items.thorium, new ArtilleryBulletType(5f, 350, "shell"){{
                 hitEffect = new MultiEffect(Fx.titanExplosion, Fx.titanSmoke);
                 despawnEffect = Fx.none;
                 knockback = 2f;
-                lifetime = 140f;
+                lifetime = 70f;
                 height = 19f;
                 width = 17f;
                 splashDamageRadius = 65f;
@@ -4710,11 +4729,11 @@ public class Blocks{
 
                 unitSort = UnitSorts.grouped;
             }},
-            Items.carbide, new ArtilleryBulletType(3.25f, 700, "shell"){{
+            Items.carbide, new ArtilleryBulletType(6.5f, 700, "shell"){{
                 hitEffect = new MultiEffect(Fx.titanExplosionSmall, Fx.titanSmokeSmall);
                 despawnEffect = Fx.none;
                 knockback = 3f;
-                lifetime = 140f;
+                lifetime = 70f;
                 height = 28f;
                 width = 15f;
                 splashDamageRadius = 36f;
@@ -4772,11 +4791,11 @@ public class Blocks{
                         shrinkY = 0.3f;
                     }};
             }},
-            Items.oxide, new ArtilleryBulletType(2.5f, 300, "shell"){{
+            Items.oxide, new ArtilleryBulletType(5f, 300, "shell"){{
                 hitEffect = new MultiEffect(Fx.titanExplosionLarge, Fx.titanSmokeLarge, Fx.smokeAoeCloud);
                 despawnEffect = Fx.none;
                 knockback = 2f;
-                lifetime = 190f;
+                lifetime = 95f;
                 height = 19f;
                 width = 17f;
                 reloadMultiplier = 0.7f;
