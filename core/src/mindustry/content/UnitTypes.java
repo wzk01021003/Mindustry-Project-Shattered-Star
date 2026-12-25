@@ -81,7 +81,7 @@ public class UnitTypes{
     public static @EntityDef({TargetDummyc.class, Unitc.class}) UnitType dummy;
 
     //tank
-    public static @EntityDef({Unitc.class, Tankc.class}) UnitType stell, locus, precept, vanquish, conquer;
+    public static @EntityDef({Unitc.class, Tankc.class}) UnitType stell, locus, precept, vanquish, conquer, tanktest;
 
     //endregion
 
@@ -2698,6 +2698,44 @@ public class UnitTypes{
 
         //endregion
         //region erekir - tank
+
+        //region tanktest
+        tanktest = new TankUnitType("tanktest"){{
+            outlineColor = Pal.darkerMetal;   //Serpulo描边，避免与履带撞色
+            hitSize = 12f;
+            health = 360f;
+            armor = 4f;
+            speed = 0.38f;
+            rotateSpeed = 1.8f;
+            omniMovement = false;
+            squareShape = true;
+            treadPullOffset = 3;
+            treadRects = new Rect[]{new Rect(12 - 32f, 7 - 32f, 14, 51)};
+            researchCostMultiplier = 0f;
+
+            weapons.add(new Weapon("tanktest-weapon"){{
+                layerOffset = 0.0001f;
+                shootY = 4.5f;
+                recoil = 1f;
+                rotate = true;
+                rotateSpeed = 2.2f;
+                mirror = false;
+                x = 0f;
+                y = -0.75f;
+                ejectEffect = Fx.casing1;
+
+                bullet = new BasicBulletType(3.2f, 26){{
+                    width = 7f;
+                    height = 10f;
+                    lifetime = 60f;
+                    splashDamage = 5f;
+                    splashDamageRadius = 15f;
+                    hitEffect = Fx.flakExplosion;
+                    despawnEffect = Fx.flakExplosion;
+                }};
+            }});
+        }};
+        //endregion
 
         stell = new TankUnitType("stell"){{
             hitSize = 12f;
