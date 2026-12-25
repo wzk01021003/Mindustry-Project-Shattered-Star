@@ -1,6 +1,7 @@
 package mindustry.entities.bullet;
 
 import arc.math.*;
+import arc.util.*;
 import mindustry.content.*;
 import mindustry.entities.*;
 import mindustry.gen.*;
@@ -17,6 +18,8 @@ public class LightningBulletType extends BulletType{
     public int lightningCount = 1;
     /** Angle gap in degrees between adjacent bolts when lightningCount > 1. */
     public float lightningCountSpread = 14f;
+    /** If > 0, re-fire the bolt every N ticks while the bullet stays alive. 0 = single bolt on spawn. Uses global time so it works on muzzle-pinned bullets whose b.time is frozen. */
+    public float lightningInterval = 0f;
 
     public LightningBulletType(){
         damage = 1f;
@@ -47,6 +50,21 @@ public class LightningBulletType extends BulletType{
     public void init(Bullet b){
         super.init(b);
 
+        bolt(b);
+        b.fdata = Time.time;
+    }
+
+    @Override
+    public void update(Bullet b){
+        super.update(b);
+
+        if(lightningInterval > 0f && Time.time - b.fdata >= lightningInterval){
+            bolt(b);
+            b.fdata = Time.time;
+        }
+    }
+
+    private void bolt(Bullet b){
         int count = Math.max(lightningCount, 1);
         for(int i = 0; i < count; i++){
             //symmetric fan around the bore: 3 bolts -> -spread, 0, +spread

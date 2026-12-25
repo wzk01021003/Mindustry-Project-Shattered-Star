@@ -4397,6 +4397,28 @@ public class Blocks{
                 ammoMultiplier = 1f;
             }};
 
+            //repeating lightning bolt pinned to the muzzle alongside the continuous laser
+            extraShootType = new LightningBulletType(){{
+                damage = 30f;
+                lightningLength = 26;
+                lightningSpread = 0f;   //no wander -> straight along the bore
+                lightningSeek = false;  //don't jump -> straight line
+                lightningWiggle = 18f;  //perpendicular zig-zag, endpoint stays on axis
+                lightningInterval = 3f;  //re-strike every 3 ticks while firing
+                lightningColor = Pal.meltdownHit;
+                hitEffect = Fx.hitLancer;
+
+                //plain bullet for the bolt hit, otherwise lightning recurses
+                lightningType = new BulletType(0.0001f, 0f){{
+                    lifetime = Fx.lightning.lifetime;
+                    hitEffect = Fx.hitLancer;
+                    despawnEffect = Fx.none;
+                    status = StatusEffects.electrified;
+                    statusDuration = 60f * 5;
+                    hittable = false;
+                }};
+            }};
+
             scaledHealth = 200;
             liquidCapacity = 60f;
             coolant = consumeCoolant(0.5f);

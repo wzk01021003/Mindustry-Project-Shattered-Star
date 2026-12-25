@@ -16,6 +16,9 @@ public class LaserTurret extends PowerTurret{
     public float firingMoveFract = 0.25f;
     public float shootDuration = 100f;
 
+    /** Optional extra bullet fired alongside the main beam; kept pinned to the muzzle for the whole duration (e.g. repeating lightning). */
+    public @Nullable BulletType extraShootType = null;
+
     public LaserTurret(String name){
         super(name);
 
@@ -126,6 +129,16 @@ public class LaserTurret extends PowerTurret{
                 BulletType type = peekAmmo();
 
                 shoot(type);
+
+                if(extraShootType != null){
+                    float
+                    bulletX = x + Angles.trnsx(rotation - 90, shootX, shootY),
+                    bulletY = y + Angles.trnsy(rotation - 90, shootX, shootY);
+                    Bullet extra = extraShootType.create(this, team, bulletX, bulletY, rotation, -1f, 1f, 1f, null);
+                    if(extra != null){
+                        bullets.add(new BulletEntry(extra, 0f, 0f, 0f, shootDuration));
+                    }
+                }
 
                 reloadCounter = reload;
             }
